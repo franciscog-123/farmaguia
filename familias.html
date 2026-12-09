@@ -3,32 +3,81 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Familias de los Medicamentos | FarmaGuía</title>
+  <meta name="theme-color" content="#0f4c81" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230f4c81'/%3E%3Cstop offset='100%25' stop-color='%230d9488'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M27 16h10v11h11v10H37v11H27V37H16V27h11z' fill='%23fff'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    (function() {
+      try {
+        var savedTheme = localStorage.getItem('farmaguia_theme');
+        if (savedTheme === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+        var savedScale = localStorage.getItem('farmaguia_font_scale');
+        if (savedScale) {
+          document.documentElement.style.fontSize = savedScale + '%';
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <title>Familias de los Medicamentos | FarmaGuía</title>
   <style>
     :root {
       --bg: #f4f7fb;
       --surface: #ffffff;
       --surface-soft: #f8fafc;
+      --navbar-bg: rgba(255, 255, 255, 0.96);
       --primary: #0f4c81;
       --primary-dark: #093358;
       --primary-light: #e6f0fa;
+      --btn-primary-bg: #0f4c81;
       --accent: #0d9488;
       --accent-light: #e6f7f5;
+      --heading: #0f172a;
       --text: #1e293b;
       --text-muted: #64748b;
       --border: #e2e8f0;
+      --border-strong: #cbd5e1;
       --danger: #dc2626;
       --danger-bg: #fef2f2;
       --warning: #d97706;
       --warning-bg: #fffbeb;
+      --warn-text: #78350f;
       --success: #059669;
       --success-bg: #ecfdf5;
       --shadow-sm: 0 2px 8px rgba(15, 76, 129, 0.06);
       --shadow-md: 0 10px 28px rgba(15, 76, 129, 0.09);
       --radius: 16px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1220;
+      --surface: #131c2e;
+      --surface-soft: #1a253b;
+      --navbar-bg: rgba(19, 28, 46, 0.96);
+      --primary: #38bdf8;
+      --primary-dark: #0c2d4d;
+      --primary-light: rgba(56, 189, 248, 0.14);
+      --btn-primary-bg: #0284c7;
+      --accent: #2dd4bf;
+      --accent-light: rgba(45, 212, 191, 0.14);
+      --heading: #f1f5f9;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --border: #263349;
+      --border-strong: #334460;
+      --danger: #f87171;
+      --danger-bg: rgba(220, 38, 38, 0.16);
+      --warning: #fbbf24;
+      --warning-bg: rgba(217, 119, 6, 0.16);
+      --warn-text: #fde68a;
+      --success: #34d399;
+      --success-bg: rgba(5, 150, 105, 0.16);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.38);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -41,22 +90,23 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      transition: background-color 0.22s ease, color 0.22s ease;
     }
 
     h1, h2, h3, h4 {
       font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
-      color: #0f172a;
+      color: var(--heading);
       line-height: 1.25;
     }
 
     /* Barra de navegación */
     .navbar {
-      background: rgba(255, 255, 255, 0.96);
+      background: var(--navbar-bg);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
-      z-index: 100;
+      z-index: 120;
     }
 
     .nav-inner {
@@ -66,8 +116,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
-      flex-wrap: wrap;
+      gap: 12px;
+      position: relative;
     }
 
     .brand {
@@ -79,13 +129,14 @@
       font-family: 'Plus Jakarta Sans', sans-serif;
       font-weight: 800;
       font-size: 1.12rem;
+      flex-shrink: 0;
     }
 
     .brand-icon {
       width: 36px;
       height: 36px;
       border-radius: 10px;
-      background: linear-gradient(135deg, var(--primary), var(--accent));
+      background: linear-gradient(135deg, #0f4c81, #0d9488);
       color: #fff;
       display: flex;
       align-items: center;
@@ -98,16 +149,16 @@
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       flex-wrap: wrap;
     }
 
     .nav-links a {
       text-decoration: none;
       color: var(--text-muted);
-      font-size: 0.87rem;
+      font-size: 0.86rem;
       font-weight: 600;
-      padding: 7px 11px;
+      padding: 7px 10px;
       border-radius: 9px;
       transition: all 0.2s ease;
     }
@@ -119,7 +170,278 @@
 
     .nav-links a.active {
       color: #fff;
-      background: var(--primary);
+      background: var(--btn-primary-bg);
+    }
+
+    /* Botón Menú desplegable (☰) */
+    .menu-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--heading);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .menu-toggle-btn:hover,
+    .menu-toggle-btn[aria-expanded="true"] {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .hamburger-symbol {
+      font-size: 1.15rem;
+      line-height: 1;
+      font-weight: 700;
+    }
+
+    .dropdown-drawer {
+      display: none;
+      position: absolute;
+      right: 20px;
+      top: calc(100% + 8px);
+      width: min(350px, calc(100vw - 32px));
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 16px;
+      box-shadow: var(--shadow-md);
+      padding: 16px;
+      z-index: 200;
+      flex-direction: column;
+      gap: 14px;
+      animation: fadeSlide 0.18s ease;
+    }
+
+    .dropdown-drawer.open {
+      display: flex;
+    }
+
+    .drawer-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .drawer-section + .drawer-section {
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .drawer-title {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .drawer-nav-grid {
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .drawer-nav-grid a {
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 9px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      transition: all 0.18s;
+    }
+
+    .drawer-nav-grid a:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .drawer-nav-grid a.active {
+      background: var(--btn-primary-bg);
+      border-color: var(--btn-primary-bg);
+      color: #fff;
+    }
+
+    .drawer-action-btn {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--heading);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.18s;
+    }
+
+    .drawer-action-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .font-scale-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .font-btn {
+      padding: 8px 6px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .font-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .font-btn.active {
+      background: var(--btn-primary-bg);
+      border-color: var(--btn-primary-bg);
+      color: #fff;
+    }
+
+    .offline-pill {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Modal Glosario de Siglas */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 17, 34, 0.65);
+      backdrop-filter: blur(4px);
+      z-index: 300;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 680px;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      animation: fadeSlide 0.2s ease;
+    }
+
+    .modal-header {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-close-btn {
+      padding: 6px 12px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .modal-close-btn:hover {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .modal-search-bar {
+      padding: 12px 20px;
+      background: var(--surface-soft);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-search-input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .modal-search-input:focus {
+      border-color: var(--primary);
+    }
+
+    .modal-body {
+      padding: 16px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .glossary-item {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+
+    .glossary-item h4 {
+      font-size: 0.96rem;
+      color: var(--primary);
+      margin-bottom: 2px;
+    }
+
+    .glossary-item p {
+      font-size: 0.87rem;
+      color: var(--text);
     }
 
     /* Contenedor */
@@ -133,7 +455,7 @@
 
     /* Cabecera */
     .page-header {
-      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 55%, var(--accent) 100%);
+      background: linear-gradient(135deg, #093358 0%, #0f4c81 55%, #0d9488 100%);
       color: #fff;
       border-radius: 20px;
       padding: 30px 28px;
@@ -174,7 +496,7 @@
     /* Filtro de selección inicial */
     .selector-panel {
       background: var(--surface);
-      border: 1.5px solid #cbd5e1;
+      border: 1.5px solid var(--border-strong);
       border-radius: var(--radius);
       padding: 18px 20px;
       box-shadow: var(--shadow-sm);
@@ -193,7 +515,7 @@
     .selector-label {
       font-size: 0.94rem;
       font-weight: 700;
-      color: var(--primary-dark);
+      color: var(--primary);
     }
 
     .selector-hint {
@@ -210,10 +532,10 @@
 
     .select-box {
       flex: 1;
-      min-width: 240px;
+      min-width: 220px;
       padding: 11px 14px;
       border-radius: 11px;
-      border: 1.5px solid var(--border);
+      border: 1.5px solid var(--border-strong);
       background: var(--surface-soft);
       font-family: inherit;
       font-size: 0.95rem;
@@ -226,21 +548,26 @@
 
     .select-box:focus {
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.12);
-      background: #fff;
+      box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.14);
+      background: var(--surface);
     }
 
     .btn-soft {
       padding: 10px 15px;
       border-radius: 10px;
-      border: 1.5px solid var(--border);
-      background: #fff;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
       color: var(--text);
       font-family: inherit;
       font-size: 0.86rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.2s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
 
     .btn-soft:hover {
@@ -253,13 +580,18 @@
       padding: 10px 16px;
       border-radius: 10px;
       border: none;
-      background: var(--primary);
+      background: var(--btn-primary-bg);
       color: #fff;
       font-family: inherit;
       font-size: 0.86rem;
       font-weight: 600;
       cursor: pointer;
       transition: opacity 0.2s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
 
     .btn-primary-sm:hover { opacity: 0.92; }
@@ -311,7 +643,7 @@
 
     .acc-title-wrap h3 {
       font-size: 1.06rem;
-      color: #0f172a;
+      color: var(--heading);
     }
 
     .acc-toggle-pill {
@@ -326,7 +658,7 @@
     }
 
     .acc-card.is-open .acc-toggle-pill {
-      background: var(--primary);
+      background: var(--btn-primary-bg);
       color: #fff;
     }
 
@@ -365,29 +697,68 @@
     .badge-green { background: var(--success-bg); color: var(--success); }
 
     .info-row { font-size: 0.93rem; color: var(--text); }
-    .info-row strong { color: #0f172a; }
+    .info-row strong { color: var(--heading); }
 
     .alert-tip {
       margin-top: 4px;
-      background: #f8fafc;
+      background: var(--surface-soft);
       border-left: 3.5px solid var(--accent);
       padding: 10px 12px;
       border-radius: 8px;
       font-size: 0.88rem;
-      color: #334155;
+      color: var(--text);
     }
 
     .alert-tip.warn {
-      background: #fffbeb;
+      background: var(--warning-bg);
       border-left-color: var(--warning);
-      color: #78350f;
+      color: var(--warn-text);
+    }
+
+    .cross-links-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .cross-link-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.81rem;
+      font-weight: 700;
+      text-decoration: none;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid transparent;
+      transition: all 0.18s;
+    }
+
+    .cross-link-pill:hover {
+      border-color: var(--primary);
+      background: var(--surface);
+    }
+
+    .cross-link-pill.teal {
+      background: var(--accent-light);
+      color: var(--accent);
+    }
+
+    .cross-link-pill.teal:hover {
+      border-color: var(--accent);
+      background: var(--surface);
     }
 
     /* Cuadro Comparador al final */
     .compare-section {
       margin-top: 32px;
       background: var(--surface);
-      border: 1.5px solid #cbd5e1;
+      border: 1.5px solid var(--border-strong);
       border-radius: var(--radius);
       padding: 24px;
       box-shadow: var(--shadow-sm);
@@ -434,14 +805,14 @@
     }
 
     table.cmp-table th {
-      background: var(--primary);
+      background: #0f4c81;
       color: #fff;
       padding: 12px 14px;
       font-weight: 700;
     }
 
     table.cmp-table th:first-child {
-      background: var(--primary-dark);
+      background: #093358;
       width: 22%;
     }
 
@@ -464,6 +835,11 @@
       font-size: 0.85rem;
     }
 
+    @media (max-width: 860px) {
+      .nav-links { display: none; }
+      .drawer-nav-grid { display: grid; }
+    }
+
     @media (max-width: 720px) {
       .compare-selectors { grid-template-columns: 1fr; }
       .vs-badge { width: fit-content; margin: 0 auto; }
@@ -479,7 +855,7 @@
         <span class="brand-icon">+</span>
         <span>FarmaGuía</span>
       </a>
-      <nav class="nav-links">
+      <nav class="nav-links" aria-label="Navegación principal">
         <a href="index.html" class="">Inicio</a>
         <a href="buscador.html" class="">Buscador</a>
         <a href="familias.html" class="active">Familias</a>
@@ -488,6 +864,51 @@
         <a href="vias.html" class="">Vías</a>
         <a href="vencimiento.html" class="">Vencimiento</a>
       </nav>
+      <button type="button" class="menu-toggle-btn" id="menuToggleBtn" aria-expanded="false" aria-controls="navDropdownDrawer" title="Abrir menú de opciones">
+        <span class="hamburger-symbol" aria-hidden="true">&#9776;</span>
+        <span>Menú</span>
+      </button>
+
+      <div class="dropdown-drawer" id="navDropdownDrawer" role="region" aria-label="Opciones de FarmaGuía">
+        <div class="drawer-section" id="drawerModulesSection">
+          <span class="drawer-title">Módulos de estudio</span>
+          <div class="drawer-nav-grid">
+          <a href="index.html" class="">Inicio</a>
+          <a href="buscador.html" class="">Buscador</a>
+          <a href="familias.html" class="active">Familias</a>
+          <a href="establecimientos.html" class="">Establecimientos</a>
+          <a href="formas.html" class="">Formas</a>
+          <a href="vias.html" class="">Vías</a>
+          <a href="vencimiento.html" class="">Vencimiento</a>
+          </div>
+        </div>
+
+        <div class="drawer-section">
+          <span class="drawer-title">Apariencia y lectura</span>
+          <button type="button" class="drawer-action-btn" id="themeToggleBtn">
+            <span id="themeToggleLabel">Tema oscuro</span>
+            <span id="themeToggleBadge" style="font-size:0.78rem; color:var(--primary); font-weight:800;">Activar</span>
+          </button>
+          <div class="font-scale-group" role="group" aria-label="Tamaño de letra">
+            <button type="button" class="font-btn" data-scale="90">A−</button>
+            <button type="button" class="font-btn" data-scale="100">A</button>
+            <button type="button" class="font-btn" data-scale="112">A+</button>
+          </div>
+        </div>
+
+        <div class="drawer-section">
+          <span class="drawer-title">Herramienta rápida</span>
+          <button type="button" class="drawer-action-btn" id="openGlossaryBtn">
+            <span>Glosario de siglas de récipes</span>
+            <span style="font-size:0.82rem; color:var(--accent); font-weight:800;">Abrir →</span>
+          </button>
+        </div>
+
+        <div class="offline-pill">
+          <span>Modo sin conexión (PWA)</span>
+          <strong id="offlineStatusText" style="color:var(--success);">Listo</strong>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -517,7 +938,7 @@
             <option value="resp">Grupo: Alergias y Respiración</option>
           </optgroup>
           <optgroup label="Familias Individuales (10)">
-            <option value="fam-aines">Antiinflamatorios (AINEs)</option>
+<option value="fam-aines">Antiinflamatorios (AINEs)</option>
 <option value="fam-antipireticos">Analgésicos y Antifebriles Puros</option>
 <option value="fam-antibioticos">Antibióticos</option>
 <option value="fam-antiparasitarios">Antiparasitarios y Antimicóticos</option>
@@ -536,7 +957,6 @@
     </section>
 
     <div class="accordion-grid">
-      
       <article class="acc-card" data-id="fam-aines" data-cat="dolor">
         <button type="button" class="acc-header">
           <div class="acc-title-wrap">
@@ -550,9 +970,12 @@
           <p class="info-row"><strong>Mecanismo de acción:</strong> Bloquean las sustancias naturales del cuerpo que producen dolor, hinchazón (inflamación) y fiebre.</p>
           <p class="info-row"><strong>Efectos adversos frecuentes:</strong> Pueden causar ardor en el estómago, gastritis o pesadez si se toman con el estómago vacío o por muchos días.</p>
           <div class="alert-tip warn"><strong>Recomendación de dispensación:</strong> Tomarlos siempre después de comer o con un vaso lleno de agua.</div>
+          <div class="cross-links-row">
+            <a href="buscador.html?q=Ibuprofeno" class="cross-link-pill">Buscar Ibuprofeno en Buscador →</a>
+            <a href="vias.html#via-oral" class="cross-link-pill teal">Ver Vía Oral →</a>
+          </div>
         </div>
       </article>
-    
       <article class="acc-card" data-id="fam-antipireticos" data-cat="dolor">
         <button type="button" class="acc-header">
           <div class="acc-title-wrap">
@@ -566,9 +989,12 @@
           <p class="info-row"><strong>Mecanismo de acción:</strong> Actúan directamente en el centro regulador del cerebro para calmar el dolor y bajar la fiebre, sin desinflamar golpes.</p>
           <p class="info-row"><strong>Efectos adversos frecuentes:</strong> Son suaves para el estómago, pero tomar demasiado Acetaminofén en un mismo día puede sobrecargar el hígado.</p>
           <div class="alert-tip"><strong>Recomendación de dispensación:</strong> No mezclar varios antigripales a la vez sin revisar si ya contienen Acetaminofén.</div>
+          <div class="cross-links-row">
+            <a href="buscador.html?q=Atamel" class="cross-link-pill">Buscar Atamel en Buscador →</a>
+            <a href="vias.html#via-oral" class="cross-link-pill teal">Ver Vía Oral →</a>
+          </div>
         </div>
       </article>
-    
       <article class="acc-card" data-id="fam-antibioticos" data-cat="infeccion">
         <button type="button" class="acc-header">
           <div class="acc-title-wrap">
@@ -582,9 +1008,12 @@
           <p class="info-row"><strong>Mecanismo de acción:</strong> Eliminan las bacterias o frenan su crecimiento para curar infecciones en garganta, oídos, pulmones, piel u orina.</p>
           <p class="info-row"><strong>Efectos adversos frecuentes:</strong> Alergias (ronchas o picazón en personas sensibles), dolor de barriga o diarrea leve.</p>
           <div class="alert-tip warn"><strong>Recomendación de dispensación:</strong> No sirven para gripes ni virus. Deben tomarse con récipe médico y cumplir todos los días del tratamiento.</div>
+          <div class="cross-links-row">
+            <a href="buscador.html?q=Amoxicilina" class="cross-link-pill">Buscar Amoxicilina en Buscador →</a>
+            <a href="formas.html#frm-polvos" class="cross-link-pill teal">Ver Suspensiones y Polvos →</a>
+          </div>
         </div>
       </article>
-    
       <article class="acc-card" data-id="fam-antiparasitarios" data-cat="infeccion">
         <button type="button" class="acc-header">
           <div class="acc-title-wrap">
@@ -598,9 +1027,12 @@
           <p class="info-row"><strong>Mecanismo de acción:</strong> Los antiparasitarios eliminan lombrices y amebas del intestino; los antimicóticos eliminan hongos de la piel, uñas o zona íntima.</p>
           <p class="info-row"><strong>Efectos adversos frecuentes:</strong> Sabor metálico en la boca o náuseas leves.</p>
           <div class="alert-tip warn"><strong>Recomendación de dispensación:</strong> Si se toma Metronidazol o Secnidazol, está prohibido tomar alcohol durante el tratamiento y 3 días después.</div>
+          <div class="cross-links-row">
+            <a href="buscador.html?q=Metronidazol" class="cross-link-pill">Buscar Metronidazol en Buscador →</a>
+            <a href="formas.html#frm-supositorios" class="cross-link-pill teal">Ver Óvulos y Cremas →</a>
+          </div>
         </div>
       </article>
-    
       <article class="acc-card" data-id="fam-antihipertensivos" data-cat="cardio">
         <button type="button" class="acc-header">
           <div class="acc-title-wrap">
@@ -614,9 +1046,12 @@
           <p class="info-row"><strong>Mecanismo de acción:</strong> Relajan los vasos sanguíneos o ayudan a eliminar exceso de líquido para que la sangre circule con menos presión.</p>
           <p class="info-row"><strong>Efectos adversos frecuentes:</strong> Tos seca (con Enalapril o Captopril), leve hinchazón en los tobillos (con Amlodipino) o mareos al levantarse rápido.</p>
           <div class="alert-tip"><strong>Recomendación de dispensación:</strong> Deben tomarse todos los días a su hora; nunca dejarlos de golpe aunque la tensión ya esté normal.</div>
+          <div class="cross-links-row">
+            <a href="buscador.html?q=Losartán" class="cross-link-pill">Buscar Losartán en Buscador →</a>
+            <a href="vias.html#via-sublingual" class="cross-link-pill teal">Ver Vía Sublingual (Captopril) →</a>
+          </div>
         </div>
       </article>
-    
       <article class="acc-card" data-id="fam-hipoglucemiantes" data-cat="cardio">
         <button type="button" class="acc-header">
           <div class="acc-title-wrap">
@@ -630,9 +1065,12 @@
           <p class="info-row"><strong>Mecanismo de acción:</strong> Ayudan a que el cuerpo aproveche mejor el azúcar (glucosa) y evitan que suba demasiado en la sangre.</p>
           <p class="info-row"><strong>Efectos adversos frecuentes:</strong> Gases o estómago flojo al inicio (Metformina) o bajones de azúcar si la persona no come a su hora (Glibenclamida/Insulina).</p>
           <div class="alert-tip warn"><strong>Recomendación de dispensación:</strong> Las insulinas sin abrir deben guardarse en la nevera (entre 2 °C y 8 °C), nunca en el congelador.</div>
+          <div class="cross-links-row">
+            <a href="buscador.html?q=Metformina" class="cross-link-pill">Buscar Metformina en Buscador →</a>
+            <a href="vias.html#via-sc" class="cross-link-pill teal">Ver Vía Subcutánea (Insulinas) →</a>
+          </div>
         </div>
       </article>
-    
       <article class="acc-card" data-id="fam-gastroprotectores" data-cat="gastro">
         <button type="button" class="acc-header">
           <div class="acc-title-wrap">
@@ -646,9 +1084,12 @@
           <p class="info-row"><strong>Mecanismo de acción:</strong> Disminuyen la cantidad de ácido que produce el estómago para calmar el ardor, el reflujo y ayudar a sanar la gastritis.</p>
           <p class="info-row"><strong>Efectos adversos frecuentes:</strong> Son muy bien tolerados; ocasionalmente pueden dar dolor de cabeza leve o gases.</p>
           <div class="alert-tip"><strong>Recomendación de dispensación:</strong> Tomarlos en ayunas 30 minutos antes del desayuno y tragar la cápsula entera sin abrirla.</div>
+          <div class="cross-links-row">
+            <a href="buscador.html?q=Omeprazol" class="cross-link-pill">Buscar Omeprazol en Buscador →</a>
+            <a href="formas.html#frm-capsulas" class="cross-link-pill teal">Ver Cápsulas →</a>
+          </div>
         </div>
       </article>
-    
       <article class="acc-card" data-id="fam-antiespasmodicos" data-cat="gastro">
         <button type="button" class="acc-header">
           <div class="acc-title-wrap">
@@ -662,9 +1103,12 @@
           <p class="info-row"><strong>Mecanismo de acción:</strong> Relajan los retortijones del intestino, frenan las náuseas/vómitos o controlan la diarrea.</p>
           <p class="info-row"><strong>Efectos adversos frecuentes:</strong> Boca seca (Buscapina) o sueño leve (Metoclopramida).</p>
           <div class="alert-tip warn"><strong>Recomendación de dispensación:</strong> En cualquier diarrea, lo más importante siempre es hidratarse con Suero Oral.</div>
+          <div class="cross-links-row">
+            <a href="buscador.html?q=Buscapina" class="cross-link-pill">Buscar Buscapina en Buscador →</a>
+            <a href="formas.html#frm-polvos" class="cross-link-pill teal">Ver Sobres de Suero Oral →</a>
+          </div>
         </div>
       </article>
-    
       <article class="acc-card" data-id="fam-antihistaminicos" data-cat="resp">
         <button type="button" class="acc-header">
           <div class="acc-title-wrap">
@@ -678,9 +1122,12 @@
           <p class="info-row"><strong>Mecanismo de acción:</strong> Bloquean la histamina, que es la sustancia que libera el cuerpo cuando algo da alergia, quitando estornudos, picazón y ronchas.</p>
           <p class="info-row"><strong>Efectos adversos frecuentes:</strong> Los más antiguos (como Clorfeniramina) producen bastante sueño y sequedad en la boca.</p>
           <div class="alert-tip"><strong>Recomendación de dispensación:</strong> Si tomas un antialérgico que da sueño, evita conducir o manejar máquinas.</div>
+          <div class="cross-links-row">
+            <a href="buscador.html?q=Loratadina" class="cross-link-pill">Buscar Loratadina en Buscador →</a>
+            <a href="vias.html#via-oral" class="cross-link-pill teal">Ver Vía Oral →</a>
+          </div>
         </div>
       </article>
-    
       <article class="acc-card" data-id="fam-broncodilatadores" data-cat="resp">
         <button type="button" class="acc-header">
           <div class="acc-title-wrap">
@@ -694,9 +1141,12 @@
           <p class="info-row"><strong>Mecanismo de acción:</strong> Abren los conductos de aire de los pulmones (bronquios) y desinflaman las vías respiratorias para permitir respirar sin ahogo.</p>
           <p class="info-row"><strong>Efectos adversos frecuentes:</strong> Temblor ligero en las manos o latidos un poco rápidos por unos minutos después de usar Salbutamol.</p>
           <div class="alert-tip"><strong>Recomendación de dispensación:</strong> Después de usar inhaladores con corticoides (como Budesonida), enjuagarse la boca con agua para evitar irritación.</div>
+          <div class="cross-links-row">
+            <a href="buscador.html?q=Salbutamol" class="cross-link-pill">Buscar Salbutamol en Buscador →</a>
+            <a href="vias.html#via-inhalatoria" class="cross-link-pill teal">Ver Vía Inhalatoria →</a>
+          </div>
         </div>
       </article>
-    
     </div>
 
     <section class="compare-section">
@@ -710,7 +1160,7 @@
       <div class="compare-selectors">
         <select id="cmpSelectA" class="select-box">
           <option value="">-- Selecciona Familia A --</option>
-          <option value="fam-aines">Antiinflamatorios (AINEs)</option>
+<option value="fam-aines">Antiinflamatorios (AINEs)</option>
 <option value="fam-antipireticos">Analgésicos y Antifebriles Puros</option>
 <option value="fam-antibioticos">Antibióticos</option>
 <option value="fam-antiparasitarios">Antiparasitarios y Antimicóticos</option>
@@ -724,7 +1174,7 @@
         <span class="vs-badge">VS</span>
         <select id="cmpSelectB" class="select-box">
           <option value="">-- Selecciona Familia B --</option>
-          <option value="fam-aines">Antiinflamatorios (AINEs)</option>
+<option value="fam-aines">Antiinflamatorios (AINEs)</option>
 <option value="fam-antipireticos">Analgésicos y Antifebriles Puros</option>
 <option value="fam-antibioticos">Antibióticos</option>
 <option value="fam-antiparasitarios">Antiparasitarios y Antimicóticos</option>
@@ -741,7 +1191,7 @@
   </main>
 
   <script>
-    const FAMILIAS_DB = [{"id": "fam-aines", "cat": "dolor", "badge": "Dolor e Inflamación", "badgeClass": "badge-blue", "nombre": "Antiinflamatorios (AINEs)", "ejemplos": "Ibuprofeno, Diclofenac, Naproxeno, Ketoprofeno, Meloxicam, Aspirina.", "mecanismo": "Bloquean las sustancias naturales del cuerpo que producen dolor, hinchazón (inflamación) y fiebre.", "adversos": "Pueden causar ardor en el estómago, gastritis o pesadez si se toman con el estómago vacío o por muchos días.", "consejo": "Tomarlos siempre después de comer o con un vaso lleno de agua.", "warn": true}, {"id": "fam-antipireticos", "cat": "dolor", "badge": "Dolor y Fiebre", "badgeClass": "badge-blue", "nombre": "Analgésicos y Antifebriles Puros", "ejemplos": "Acetaminofén (Atamel, Tachipirín, Dolex), Dipirona (Novalcina).", "mecanismo": "Actúan directamente en el centro regulador del cerebro para calmar el dolor y bajar la fiebre, sin desinflamar golpes.", "adversos": "Son suaves para el estómago, pero tomar demasiado Acetaminofén en un mismo día puede sobrecargar el hígado.", "consejo": "No mezclar varios antigripales a la vez sin revisar si ya contienen Acetaminofén.", "warn": false}, {"id": "fam-antibioticos", "cat": "infeccion", "badge": "Contra Bacterias", "badgeClass": "badge-red", "nombre": "Antibióticos", "ejemplos": "Amoxicilina, Augmentin, Azitromicina, Ciprofloxacina, Cefadroxilo.", "mecanismo": "Eliminan las bacterias o frenan su crecimiento para curar infecciones en garganta, oídos, pulmones, piel u orina.", "adversos": "Alergias (ronchas o picazón en personas sensibles), dolor de barriga o diarrea leve.", "consejo": "No sirven para gripes ni virus. Deben tomarse con récipe médico y cumplir todos los días del tratamiento.", "warn": true}, {"id": "fam-antiparasitarios", "cat": "infeccion", "badge": "Contra Parásitos y Hongos", "badgeClass": "badge-red", "nombre": "Antiparasitarios y Antimicóticos", "ejemplos": "Albendazol (Zentel), Metronidazol (Flagyl), Secnidazol; Fluconazol, Clotrimazol.", "mecanismo": "Los antiparasitarios eliminan lombrices y amebas del intestino; los antimicóticos eliminan hongos de la piel, uñas o zona íntima.", "adversos": "Sabor metálico en la boca o náuseas leves.", "consejo": "Si se toma Metronidazol o Secnidazol, está prohibido tomar alcohol durante el tratamiento y 3 días después.", "warn": true}, {"id": "fam-antihipertensivos", "cat": "cardio", "badge": "Corazón y Tensión", "badgeClass": "badge-teal", "nombre": "Antihipertensivos (Para la tensión alta)", "ejemplos": "Losartán, Enalapril, Captopril, Amlodipino, Hidroclorotiazida.", "mecanismo": "Relajan los vasos sanguíneos o ayudan a eliminar exceso de líquido para que la sangre circule con menos presión.", "adversos": "Tos seca (con Enalapril o Captopril), leve hinchazón en los tobillos (con Amlodipino) o mareos al levantarse rápido.", "consejo": "Deben tomarse todos los días a su hora; nunca dejarlos de golpe aunque la tensión ya esté normal.", "warn": false}, {"id": "fam-hipoglucemiantes", "cat": "cardio", "badge": "Azúcar en Sangre", "badgeClass": "badge-teal", "nombre": "Antidiabéticos e Insulinas", "ejemplos": "Metformina (Glucofage), Glibenclamida, Sitagliptina e Insulinas.", "mecanismo": "Ayudan a que el cuerpo aproveche mejor el azúcar (glucosa) y evitan que suba demasiado en la sangre.", "adversos": "Gases o estómago flojo al inicio (Metformina) o bajones de azúcar si la persona no come a su hora (Glibenclamida/Insulina).", "consejo": "Las insulinas sin abrir deben guardarse en la nevera (entre 2 °C y 8 °C), nunca en el congelador.", "warn": true}, {"id": "fam-gastroprotectores", "cat": "gastro", "badge": "Acidez y Estómago", "badgeClass": "badge-amber", "nombre": "Protectores Gástricos (Antiácidos e IBP)", "ejemplos": "Omeprazol, Esomeprazol, Pantoprazol, Lansoprazol, Famotidina.", "mecanismo": "Disminuyen la cantidad de ácido que produce el estómago para calmar el ardor, el reflujo y ayudar a sanar la gastritis.", "adversos": "Son muy bien tolerados; ocasionalmente pueden dar dolor de cabeza leve o gases.", "consejo": "Tomarlos en ayunas 30 minutos antes del desayuno y tragar la cápsula entera sin abrirla.", "warn": false}, {"id": "fam-antiespasmodicos", "cat": "gastro", "badge": "Cólicos, Vómitos y Diarrea", "badgeClass": "badge-amber", "nombre": "Antiespasmódicos, Antieméticos y Antidiarreicos", "ejemplos": "Buscapina (Hioscina), Metoclopramida (Irtopan), Loperamida, Suero Oral.", "mecanismo": "Relajan los retortijones del intestino, frenan las náuseas/vómitos o controlan la diarrea.", "adversos": "Boca seca (Buscapina) o sueño leve (Metoclopramida).", "consejo": "En cualquier diarrea, lo más importante siempre es hidratarse con Suero Oral.", "warn": true}, {"id": "fam-antihistaminicos", "cat": "resp", "badge": "Alergias", "badgeClass": "badge-green", "nombre": "Antialérgicos (Antihistamínicos)", "ejemplos": "Loratadina, Cetirizina, Desloratadina (no dan sueño); Clorfeniramina (sí da sueño).", "mecanismo": "Bloquean la histamina, que es la sustancia que libera el cuerpo cuando algo da alergia, quitando estornudos, picazón y ronchas.", "adversos": "Los más antiguos (como Clorfeniramina) producen bastante sueño y sequedad en la boca.", "consejo": "Si tomas un antialérgico que da sueño, evita conducir o manejar máquinas.", "warn": false}, {"id": "fam-broncodilatadores", "cat": "resp", "badge": "Pulmones y Respiración", "badgeClass": "badge-green", "nombre": "Broncodilatadores e Inhaladores", "ejemplos": "Salbutamol (Ventolin), Budesonida (Pulmicort), Bromuro de Ipratropio.", "mecanismo": "Abren los conductos de aire de los pulmones (bronquios) y desinflaman las vías respiratorias para permitir respirar sin ahogo.", "consejo": "Después de usar inhaladores con corticoides (como Budesonida), enjuagarse la boca con agua para evitar irritación.", "adversos": "Temblor ligero en las manos o latidos un poco rápidos por unos minutos después de usar Salbutamol.", "warn": false}];
+    const FAMILIAS_DB = [{"id": "fam-aines", "cat": "dolor", "badge": "Dolor e Inflamación", "badgeClass": "badge-blue", "nombre": "Antiinflamatorios (AINEs)", "ejemplos": "Ibuprofeno, Diclofenac, Naproxeno, Ketoprofeno, Meloxicam, Aspirina.", "mecanismo": "Bloquean las sustancias naturales del cuerpo que producen dolor, hinchazón (inflamación) y fiebre.", "adversos": "Pueden causar ardor en el estómago, gastritis o pesadez si se toman con el estómago vacío o por muchos días.", "consejo": "Tomarlos siempre después de comer o con un vaso lleno de agua.", "warn": true, "searchExample": "Ibuprofeno", "viaLink": "vias.html#via-oral", "viaLabel": "Vía Oral"}, {"id": "fam-antipireticos", "cat": "dolor", "badge": "Dolor y Fiebre", "badgeClass": "badge-blue", "nombre": "Analgésicos y Antifebriles Puros", "ejemplos": "Acetaminofén (Atamel, Tachipirín, Dolex), Dipirona (Novalcina).", "mecanismo": "Actúan directamente en el centro regulador del cerebro para calmar el dolor y bajar la fiebre, sin desinflamar golpes.", "adversos": "Son suaves para el estómago, pero tomar demasiado Acetaminofén en un mismo día puede sobrecargar el hígado.", "consejo": "No mezclar varios antigripales a la vez sin revisar si ya contienen Acetaminofén.", "warn": false, "searchExample": "Atamel", "viaLink": "vias.html#via-oral", "viaLabel": "Vía Oral"}, {"id": "fam-antibioticos", "cat": "infeccion", "badge": "Contra Bacterias", "badgeClass": "badge-red", "nombre": "Antibióticos", "ejemplos": "Amoxicilina, Augmentin, Azitromicina, Ciprofloxacina, Cefadroxilo.", "mecanismo": "Eliminan las bacterias o frenan su crecimiento para curar infecciones en garganta, oídos, pulmones, piel u orina.", "adversos": "Alergias (ronchas o picazón en personas sensibles), dolor de barriga o diarrea leve.", "consejo": "No sirven para gripes ni virus. Deben tomarse con récipe médico y cumplir todos los días del tratamiento.", "warn": true, "searchExample": "Amoxicilina", "viaLink": "formas.html#frm-polvos", "viaLabel": "Suspensiones y Polvos"}, {"id": "fam-antiparasitarios", "cat": "infeccion", "badge": "Contra Parásitos y Hongos", "badgeClass": "badge-red", "nombre": "Antiparasitarios y Antimicóticos", "ejemplos": "Albendazol (Zentel), Metronidazol (Flagyl), Secnidazol; Fluconazol, Clotrimazol.", "mecanismo": "Los antiparasitarios eliminan lombrices y amebas del intestino; los antimicóticos eliminan hongos de la piel, uñas o zona íntima.", "adversos": "Sabor metálico en la boca o náuseas leves.", "consejo": "Si se toma Metronidazol o Secnidazol, está prohibido tomar alcohol durante el tratamiento y 3 días después.", "warn": true, "searchExample": "Metronidazol", "viaLink": "formas.html#frm-supositorios", "viaLabel": "Óvulos y Cremas"}, {"id": "fam-antihipertensivos", "cat": "cardio", "badge": "Corazón y Tensión", "badgeClass": "badge-teal", "nombre": "Antihipertensivos (Para la tensión alta)", "ejemplos": "Losartán, Enalapril, Captopril, Amlodipino, Hidroclorotiazida.", "mecanismo": "Relajan los vasos sanguíneos o ayudan a eliminar exceso de líquido para que la sangre circule con menos presión.", "adversos": "Tos seca (con Enalapril o Captopril), leve hinchazón en los tobillos (con Amlodipino) o mareos al levantarse rápido.", "consejo": "Deben tomarse todos los días a su hora; nunca dejarlos de golpe aunque la tensión ya esté normal.", "warn": false, "searchExample": "Losartán", "viaLink": "vias.html#via-sublingual", "viaLabel": "Vía Sublingual (Captopril)"}, {"id": "fam-hipoglucemiantes", "cat": "cardio", "badge": "Azúcar en Sangre", "badgeClass": "badge-teal", "nombre": "Antidiabéticos e Insulinas", "ejemplos": "Metformina (Glucofage), Glibenclamida, Sitagliptina e Insulinas.", "mecanismo": "Ayudan a que el cuerpo aproveche mejor el azúcar (glucosa) y evitan que suba demasiado en la sangre.", "adversos": "Gases o estómago flojo al inicio (Metformina) o bajones de azúcar si la persona no come a su hora (Glibenclamida/Insulina).", "consejo": "Las insulinas sin abrir deben guardarse en la nevera (entre 2 °C y 8 °C), nunca en el congelador.", "warn": true, "searchExample": "Metformina", "viaLink": "vias.html#via-sc", "viaLabel": "Vía Subcutánea (Insulinas)"}, {"id": "fam-gastroprotectores", "cat": "gastro", "badge": "Acidez y Estómago", "badgeClass": "badge-amber", "nombre": "Protectores Gástricos (Antiácidos e IBP)", "ejemplos": "Omeprazol, Esomeprazol, Pantoprazol, Lansoprazol, Famotidina.", "mecanismo": "Disminuyen la cantidad de ácido que produce el estómago para calmar el ardor, el reflujo y ayudar a sanar la gastritis.", "adversos": "Son muy bien tolerados; ocasionalmente pueden dar dolor de cabeza leve o gases.", "consejo": "Tomarlos en ayunas 30 minutos antes del desayuno y tragar la cápsula entera sin abrirla.", "warn": false, "searchExample": "Omeprazol", "viaLink": "formas.html#frm-capsulas", "viaLabel": "Cápsulas"}, {"id": "fam-antiespasmodicos", "cat": "gastro", "badge": "Cólicos, Vómitos y Diarrea", "badgeClass": "badge-amber", "nombre": "Antiespasmódicos, Antieméticos y Antidiarreicos", "ejemplos": "Buscapina (Hioscina), Metoclopramida (Irtopan), Loperamida, Suero Oral.", "mecanismo": "Relajan los retortijones del intestino, frenan las náuseas/vómitos o controlan la diarrea.", "adversos": "Boca seca (Buscapina) o sueño leve (Metoclopramida).", "consejo": "En cualquier diarrea, lo más importante siempre es hidratarse con Suero Oral.", "warn": true, "searchExample": "Buscapina", "viaLink": "formas.html#frm-polvos", "viaLabel": "Sobres de Suero Oral"}, {"id": "fam-antihistaminicos", "cat": "resp", "badge": "Alergias", "badgeClass": "badge-green", "nombre": "Antialérgicos (Antihistamínicos)", "ejemplos": "Loratadina, Cetirizina, Desloratadina (no dan sueño); Clorfeniramina (sí da sueño).", "mecanismo": "Bloquean la histamina, que es la sustancia que libera el cuerpo cuando algo da alergia, quitando estornudos, picazón y ronchas.", "adversos": "Los más antiguos (como Clorfeniramina) producen bastante sueño y sequedad en la boca.", "consejo": "Si tomas un antialérgico que da sueño, evita conducir o manejar máquinas.", "warn": false, "searchExample": "Loratadina", "viaLink": "vias.html#via-oral", "viaLabel": "Vía Oral"}, {"id": "fam-broncodilatadores", "cat": "resp", "badge": "Pulmones y Respiración", "badgeClass": "badge-green", "nombre": "Broncodilatadores e Inhaladores", "ejemplos": "Salbutamol (Ventolin), Budesonida (Pulmicort), Bromuro de Ipratropio.", "mecanismo": "Abren los conductos de aire de los pulmones (bronquios) y desinflaman las vías respiratorias para permitir respirar sin ahogo.", "adversos": "Temblor ligero en las manos o latidos un poco rápidos por unos minutos después de usar Salbutamol.", "consejo": "Después de usar inhaladores con corticoides (como Budesonida), enjuagarse la boca con agua para evitar irritación.", "warn": false, "searchExample": "Salbutamol", "viaLink": "vias.html#via-inhalatoria", "viaLabel": "Vía Inhalatoria"}];
     const cmpA = document.getElementById("cmpSelectA");
     const cmpB = document.getElementById("cmpSelectB");
     const cmpOut = document.getElementById("compareOutput");
@@ -850,12 +1300,218 @@
           });
         });
       }
+
+      // Apertura automática si se navega desde otro módulo mediante #hash
+      function openFromHash() {
+        const hash = window.location.hash ? window.location.hash.slice(1) : "";
+        if (!hash) return;
+        const target = cards.find(c => c.dataset.id === hash);
+        if (target) {
+          cards.forEach(c => { c.style.display = "block"; });
+          if (selector) selector.value = hash;
+          setCardOpen(target, true);
+          setTimeout(() => {
+            target.scrollIntoView({ behavior: "smooth", block: "center" });
+          }, 120);
+        }
+      }
+
+      openFromHash();
+      window.addEventListener("hashchange", openFromHash);
     })();
   </script>
+  <!-- Modal Glosario de Siglas Médicas en Récipes -->
+  <div class="modal-backdrop" id="glossaryModal" role="dialog" aria-modal="true" aria-labelledby="glossaryModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="glossaryModalTitle" style="font-size:1.15rem;">Glosario de Siglas de Récipes</h2>
+          <p style="font-size:0.82rem; color:var(--text-muted);">Abreviaturas frecuentes en prescripciones e indicaciones médicas</p>
+        </div>
+        <button type="button" class="modal-close-btn" id="closeGlossaryBtn">Cerrar ✕</button>
+      </div>
+      <div class="modal-search-bar">
+        <input type="text" id="glossarySearchInput" class="modal-search-input" placeholder="Buscar sigla o término (ej. VO, IM, cada 8, ampolla, SOS)..." autocomplete="off" />
+      </div>
+      <div class="modal-body" id="glossaryList"></div>
+    </div>
+  </div>
 
   <footer>
     <p><strong>FarmaGuía</strong> — Guía práctica y sencilla sobre medicamentos y farmacia.</p>
     <p style="margin-top:4px; font-size:0.8rem;">Información educativa de consulta rápida. Ante cualquier duda médica, consulta siempre con un profesional de la salud.</p>
   </footer>
+
+  <script>
+    (function() {
+      // 1. Menú desplegable (☰)
+      const menuBtn = document.getElementById("menuToggleBtn");
+      const drawer = document.getElementById("navDropdownDrawer");
+
+      if (menuBtn && drawer) {
+        menuBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const isOpen = drawer.classList.toggle("open");
+          menuBtn.setAttribute("aria-expanded", String(isOpen));
+        });
+
+        document.addEventListener("click", (e) => {
+          if (drawer.classList.contains("open") && !drawer.contains(e.target) && !menuBtn.contains(e.target)) {
+            drawer.classList.remove("open");
+            menuBtn.setAttribute("aria-expanded", "false");
+          }
+        });
+
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") {
+            drawer.classList.remove("open");
+            menuBtn.setAttribute("aria-expanded", "false");
+            const modal = document.getElementById("glossaryModal");
+            if (modal) modal.classList.remove("open");
+          }
+        });
+      }
+
+      // 2. Tema Claro / Oscuro con persistencia en localStorage
+      const themeBtn = document.getElementById("themeToggleBtn");
+      const themeLabel = document.getElementById("themeToggleLabel");
+      const themeBadge = document.getElementById("themeToggleBadge");
+
+      function syncThemeUI() {
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        if (themeLabel) themeLabel.textContent = isDark ? "Tema claro" : "Tema oscuro";
+        if (themeBadge) themeBadge.textContent = isDark ? "Activar" : "Activar";
+      }
+
+      syncThemeUI();
+
+      if (themeBtn) {
+        themeBtn.addEventListener("click", () => {
+          const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+          if (isDark) {
+            document.documentElement.removeAttribute("data-theme");
+            try { localStorage.setItem("farmaguia_theme", "light"); } catch (e) {}
+          } else {
+            document.documentElement.setAttribute("data-theme", "dark");
+            try { localStorage.setItem("farmaguia_theme", "dark"); } catch (e) {}
+          }
+          syncThemeUI();
+        });
+      }
+
+      // 3. Tamaño de texto (A-, A, A+) con persistencia en localStorage
+      const fontBtns = Array.from(document.querySelectorAll(".font-btn"));
+      function applyFontScale(scale) {
+        document.documentElement.style.fontSize = scale + "%";
+        fontBtns.forEach(b => b.classList.toggle("active", b.dataset.scale === String(scale)));
+        try { localStorage.setItem("farmaguia_font_scale", String(scale)); } catch (e) {}
+      }
+
+      let initialScale = "100";
+      try {
+        initialScale = localStorage.getItem("farmaguia_font_scale") || "100";
+      } catch (e) {}
+      fontBtns.forEach(b => b.classList.toggle("active", b.dataset.scale === initialScale));
+
+      fontBtns.forEach(btn => {
+        btn.addEventListener("click", () => applyFontScale(btn.dataset.scale));
+      });
+
+      // 4. Glosario de Siglas de Récipes (abreviaturas al final entre paréntesis)
+      const GLOSSARY_DATA = [
+        { term: "Vía Oral (VO)", desc: "El medicamento se administra por la boca y se traga (tabletas, cápsulas, jarabes o suspensiones)." },
+        { term: "Vía Sublingual (SL)", desc: "La tableta se coloca debajo de la lengua hasta disolverse por completo, sin tragar ni masticar." },
+        { term: "Vía Intramuscular (IM)", desc: "Inyección aplicada profundamente en el tejido muscular (generalmente glúteo o músculo deltoides)." },
+        { term: "Vía Intravenosa (IV)", desc: "Administración directa dentro de una vena mediante inyección o infusión (suero)." },
+        { term: "Vía Subcutánea (SC)", desc: "Inyección aplicada en la capa de tejido graso justo debajo de la piel (ej. insulinas y vacunas)." },
+        { term: "Vía Intradérmica (ID)", desc: "Aplicación muy superficial dentro de la dermis (pruebas de sensibilidad, tuberculina o BCG)." },
+        { term: "Vía Tópica (TOP)", desc: "Aplicación externa directa sobre la piel (cremas, pomadas, ungüentos, geles o lociones)." },
+        { term: "Vía Oftálmica (OFT)", desc: "Colirios o ungüentos aplicados directamente en el saco conjuntival del ojo." },
+        { term: "Vía Ótica (OT)", desc: "Gotas aplicadas en el conducto auditivo externo (oído)." },
+        { term: "Vía Nasal (NAS)", desc: "Gotas o inhaladores atomizados aplicados dentro de las fosas nasales." },
+        { term: "Vía Inhalatoria (INH)", desc: "Aerosoles o nebulizaciones inspiradas por boca o nariz hacia los bronquios y pulmones." },
+        { term: "Vía Rectal (VR)", desc: "Supositorios o enemas administrados a través del recto." },
+        { term: "Vía Vaginal (VV)", desc: "Óvulos, tabletas o cremas administrados dentro de la cavidad vaginal." },
+        { term: "Cada 6 horas (c/6h)", desc: "Tomar o aplicar 4 dosis al día manteniendo intervalos regulares de 6 horas." },
+        { term: "Cada 8 horas (c/8h)", desc: "Tomar o aplicar 3 dosis al día (por ejemplo: 6:00 a.m., 2:00 p.m. y 10:00 p.m.)." },
+        { term: "Cada 12 horas (c/12h)", desc: "Tomar o aplicar 2 dosis al día con 12 horas de diferencia entre cada toma." },
+        { term: "Cada 24 horas (c/24h)", desc: "Una sola dosis al día, tomada siempre a la misma hora." },
+        { term: "Según necesidad / Si hay dolor o fiebre (SOS)", desc: "Administrar únicamente en caso de presentarse el síntoma indicado por el médico." },
+        { term: "Antes de las comidas / En ayunas (a.c.)", desc: "Administrar aproximadamente 30 minutos antes de ingerir alimentos." },
+        { term: "Después de las comidas (p.c.)", desc: "Administrar junto con los alimentos o inmediatamente después de comer para evitar irritación gástrica." },
+        { term: "Dosis única (DU)", desc: "Se administra una sola vez en todo el esquema de tratamiento." },
+        { term: "Tableta / Comprimido (tab.)", desc: "Forma farmacéutica sólida obtenida por compresión de polvos medicamentosos." },
+        { term: "Cápsula (cáps.)", desc: "Cubierta soluble de gelatina que contiene polvo, gránulos o líquido en su interior." },
+        { term: "Ampolla (amp.)", desc: "Envase hermético de vidrio o plástico con líquido estéril inyectable o bebible." },
+        { term: "Suspensión (susp.)", desc: "Preparado líquido con partículas sólidas dispersas; requiere agitarse bien antes de cada toma." },
+        { term: "Jarabe (jbe.)", desc: "Solución líquida oral con alta concentración de azúcar o edulcorante." },
+        { term: "Gotas (gts.)", desc: "Forma líquida dosificada mediante gotero calibrado." },
+        { term: "Miligramos (mg)", desc: "Unidad de peso que indica la cantidad de principio activo por unidad o dosis." },
+        { term: "Mililitros (mL)", desc: "Unidad de volumen equivalente a un centímetro cúbico (cc) usada para medir líquidos." },
+        { term: "Cantidad suficiente para (c.s.p.)", desc: "Indica el volumen o peso total de vehículo o excipiente con el que se completa una fórmula." }
+      ];
+
+      const openGlossaryBtn = document.getElementById("openGlossaryBtn");
+      const closeGlossaryBtn = document.getElementById("closeGlossaryBtn");
+      const glossaryModal = document.getElementById("glossaryModal");
+      const glossaryList = document.getElementById("glossaryList");
+      const glossarySearch = document.getElementById("glossarySearchInput");
+
+      function renderGlossary(filterText) {
+        if (!glossaryList) return;
+        const q = (filterText || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
+        const items = GLOSSARY_DATA.filter(g => {
+          const hay = (g.term + " " + g.desc).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+          return !q || hay.includes(q);
+        });
+        if (items.length === 0) {
+          glossaryList.innerHTML = `<p style="text-align:center; color:var(--text-muted); padding:20px;">No se encontraron siglas que coincidan con "${filterText}".</p>`;
+          return;
+        }
+        glossaryList.innerHTML = items.map(g => `
+          <div class="glossary-item">
+            <h4>${g.term}</h4>
+            <p>${g.desc}</p>
+          </div>
+        `).join("");
+      }
+
+      if (openGlossaryBtn && glossaryModal) {
+        openGlossaryBtn.addEventListener("click", () => {
+          if (drawer) drawer.classList.remove("open");
+          if (menuBtn) menuBtn.setAttribute("aria-expanded", "false");
+          glossaryModal.classList.add("open");
+          renderGlossary("");
+          if (glossarySearch) {
+            glossarySearch.value = "";
+            setTimeout(() => glossarySearch.focus(), 60);
+          }
+        });
+      }
+
+      if (closeGlossaryBtn && glossaryModal) {
+        closeGlossaryBtn.addEventListener("click", () => glossaryModal.classList.remove("open"));
+        glossaryModal.addEventListener("click", (e) => {
+          if (e.target === glossaryModal) glossaryModal.classList.remove("open");
+        });
+      }
+
+      if (glossarySearch) {
+        glossarySearch.addEventListener("input", () => renderGlossary(glossarySearch.value));
+      }
+
+      // 5. Registro de Service Worker para soporte sin conexión (GitHub Pages)
+      const offlineStatusText = document.getElementById("offlineStatusText");
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").then(() => {
+            if (offlineStatusText) offlineStatusText.textContent = "Activo offline";
+          }).catch(() => {
+            if (offlineStatusText) offlineStatusText.textContent = "Disponible en web";
+          });
+        });
+      }
+    })();
+  </script>
 </body>
 </html>

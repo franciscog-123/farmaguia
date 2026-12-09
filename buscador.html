@@ -3,32 +3,81 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Buscador de Medicamentos | FarmaGuía</title>
+  <meta name="theme-color" content="#0f4c81" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230f4c81'/%3E%3Cstop offset='100%25' stop-color='%230d9488'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M27 16h10v11h11v10H37v11H27V37H16V27h11z' fill='%23fff'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    (function() {
+      try {
+        var savedTheme = localStorage.getItem('farmaguia_theme');
+        if (savedTheme === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+        var savedScale = localStorage.getItem('farmaguia_font_scale');
+        if (savedScale) {
+          document.documentElement.style.fontSize = savedScale + '%';
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <title>Buscador de Medicamentos | FarmaGuía</title>
   <style>
     :root {
       --bg: #f4f7fb;
       --surface: #ffffff;
       --surface-soft: #f8fafc;
+      --navbar-bg: rgba(255, 255, 255, 0.96);
       --primary: #0f4c81;
       --primary-dark: #093358;
       --primary-light: #e6f0fa;
+      --btn-primary-bg: #0f4c81;
       --accent: #0d9488;
       --accent-light: #e6f7f5;
+      --heading: #0f172a;
       --text: #1e293b;
       --text-muted: #64748b;
       --border: #e2e8f0;
+      --border-strong: #cbd5e1;
       --danger: #dc2626;
       --danger-bg: #fef2f2;
       --warning: #d97706;
       --warning-bg: #fffbeb;
+      --warn-text: #78350f;
       --success: #059669;
       --success-bg: #ecfdf5;
       --shadow-sm: 0 2px 8px rgba(15, 76, 129, 0.06);
       --shadow-md: 0 10px 28px rgba(15, 76, 129, 0.09);
       --radius: 16px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1220;
+      --surface: #131c2e;
+      --surface-soft: #1a253b;
+      --navbar-bg: rgba(19, 28, 46, 0.96);
+      --primary: #38bdf8;
+      --primary-dark: #0c2d4d;
+      --primary-light: rgba(56, 189, 248, 0.14);
+      --btn-primary-bg: #0284c7;
+      --accent: #2dd4bf;
+      --accent-light: rgba(45, 212, 191, 0.14);
+      --heading: #f1f5f9;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --border: #263349;
+      --border-strong: #334460;
+      --danger: #f87171;
+      --danger-bg: rgba(220, 38, 38, 0.16);
+      --warning: #fbbf24;
+      --warning-bg: rgba(217, 119, 6, 0.16);
+      --warn-text: #fde68a;
+      --success: #34d399;
+      --success-bg: rgba(5, 150, 105, 0.16);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.38);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -41,22 +90,23 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      transition: background-color 0.22s ease, color 0.22s ease;
     }
 
     h1, h2, h3, h4 {
       font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
-      color: #0f172a;
+      color: var(--heading);
       line-height: 1.25;
     }
 
     /* Barra de navegación */
     .navbar {
-      background: rgba(255, 255, 255, 0.96);
+      background: var(--navbar-bg);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
-      z-index: 100;
+      z-index: 120;
     }
 
     .nav-inner {
@@ -66,8 +116,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
-      flex-wrap: wrap;
+      gap: 12px;
+      position: relative;
     }
 
     .brand {
@@ -79,13 +129,14 @@
       font-family: 'Plus Jakarta Sans', sans-serif;
       font-weight: 800;
       font-size: 1.12rem;
+      flex-shrink: 0;
     }
 
     .brand-icon {
       width: 36px;
       height: 36px;
       border-radius: 10px;
-      background: linear-gradient(135deg, var(--primary), var(--accent));
+      background: linear-gradient(135deg, #0f4c81, #0d9488);
       color: #fff;
       display: flex;
       align-items: center;
@@ -98,16 +149,16 @@
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       flex-wrap: wrap;
     }
 
     .nav-links a {
       text-decoration: none;
       color: var(--text-muted);
-      font-size: 0.87rem;
+      font-size: 0.86rem;
       font-weight: 600;
-      padding: 7px 11px;
+      padding: 7px 10px;
       border-radius: 9px;
       transition: all 0.2s ease;
     }
@@ -119,7 +170,278 @@
 
     .nav-links a.active {
       color: #fff;
-      background: var(--primary);
+      background: var(--btn-primary-bg);
+    }
+
+    /* Botón Menú desplegable (☰) */
+    .menu-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--heading);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .menu-toggle-btn:hover,
+    .menu-toggle-btn[aria-expanded="true"] {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .hamburger-symbol {
+      font-size: 1.15rem;
+      line-height: 1;
+      font-weight: 700;
+    }
+
+    .dropdown-drawer {
+      display: none;
+      position: absolute;
+      right: 20px;
+      top: calc(100% + 8px);
+      width: min(350px, calc(100vw - 32px));
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 16px;
+      box-shadow: var(--shadow-md);
+      padding: 16px;
+      z-index: 200;
+      flex-direction: column;
+      gap: 14px;
+      animation: fadeSlide 0.18s ease;
+    }
+
+    .dropdown-drawer.open {
+      display: flex;
+    }
+
+    .drawer-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .drawer-section + .drawer-section {
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .drawer-title {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .drawer-nav-grid {
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .drawer-nav-grid a {
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 9px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      transition: all 0.18s;
+    }
+
+    .drawer-nav-grid a:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .drawer-nav-grid a.active {
+      background: var(--btn-primary-bg);
+      border-color: var(--btn-primary-bg);
+      color: #fff;
+    }
+
+    .drawer-action-btn {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--heading);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.18s;
+    }
+
+    .drawer-action-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .font-scale-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .font-btn {
+      padding: 8px 6px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .font-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .font-btn.active {
+      background: var(--btn-primary-bg);
+      border-color: var(--btn-primary-bg);
+      color: #fff;
+    }
+
+    .offline-pill {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Modal Glosario de Siglas */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 17, 34, 0.65);
+      backdrop-filter: blur(4px);
+      z-index: 300;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 680px;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      animation: fadeSlide 0.2s ease;
+    }
+
+    .modal-header {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-close-btn {
+      padding: 6px 12px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .modal-close-btn:hover {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .modal-search-bar {
+      padding: 12px 20px;
+      background: var(--surface-soft);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-search-input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .modal-search-input:focus {
+      border-color: var(--primary);
+    }
+
+    .modal-body {
+      padding: 16px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .glossary-item {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+
+    .glossary-item h4 {
+      font-size: 0.96rem;
+      color: var(--primary);
+      margin-bottom: 2px;
+    }
+
+    .glossary-item p {
+      font-size: 0.87rem;
+      color: var(--text);
     }
 
     /* Contenedor */
@@ -133,7 +455,7 @@
 
     /* Cabecera */
     .page-header {
-      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 55%, var(--accent) 100%);
+      background: linear-gradient(135deg, #093358 0%, #0f4c81 55%, #0d9488 100%);
       color: #fff;
       border-radius: 20px;
       padding: 30px 28px;
@@ -174,7 +496,7 @@
     /* Filtro de selección inicial */
     .selector-panel {
       background: var(--surface);
-      border: 1.5px solid #cbd5e1;
+      border: 1.5px solid var(--border-strong);
       border-radius: var(--radius);
       padding: 18px 20px;
       box-shadow: var(--shadow-sm);
@@ -193,7 +515,7 @@
     .selector-label {
       font-size: 0.94rem;
       font-weight: 700;
-      color: var(--primary-dark);
+      color: var(--primary);
     }
 
     .selector-hint {
@@ -210,10 +532,10 @@
 
     .select-box {
       flex: 1;
-      min-width: 240px;
+      min-width: 220px;
       padding: 11px 14px;
       border-radius: 11px;
-      border: 1.5px solid var(--border);
+      border: 1.5px solid var(--border-strong);
       background: var(--surface-soft);
       font-family: inherit;
       font-size: 0.95rem;
@@ -226,21 +548,26 @@
 
     .select-box:focus {
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.12);
-      background: #fff;
+      box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.14);
+      background: var(--surface);
     }
 
     .btn-soft {
       padding: 10px 15px;
       border-radius: 10px;
-      border: 1.5px solid var(--border);
-      background: #fff;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
       color: var(--text);
       font-family: inherit;
       font-size: 0.86rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.2s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
 
     .btn-soft:hover {
@@ -253,13 +580,18 @@
       padding: 10px 16px;
       border-radius: 10px;
       border: none;
-      background: var(--primary);
+      background: var(--btn-primary-bg);
       color: #fff;
       font-family: inherit;
       font-size: 0.86rem;
       font-weight: 600;
       cursor: pointer;
       transition: opacity 0.2s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
 
     .btn-primary-sm:hover { opacity: 0.92; }
@@ -311,7 +643,7 @@
 
     .acc-title-wrap h3 {
       font-size: 1.06rem;
-      color: #0f172a;
+      color: var(--heading);
     }
 
     .acc-toggle-pill {
@@ -326,7 +658,7 @@
     }
 
     .acc-card.is-open .acc-toggle-pill {
-      background: var(--primary);
+      background: var(--btn-primary-bg);
       color: #fff;
     }
 
@@ -365,29 +697,68 @@
     .badge-green { background: var(--success-bg); color: var(--success); }
 
     .info-row { font-size: 0.93rem; color: var(--text); }
-    .info-row strong { color: #0f172a; }
+    .info-row strong { color: var(--heading); }
 
     .alert-tip {
       margin-top: 4px;
-      background: #f8fafc;
+      background: var(--surface-soft);
       border-left: 3.5px solid var(--accent);
       padding: 10px 12px;
       border-radius: 8px;
       font-size: 0.88rem;
-      color: #334155;
+      color: var(--text);
     }
 
     .alert-tip.warn {
-      background: #fffbeb;
+      background: var(--warning-bg);
       border-left-color: var(--warning);
-      color: #78350f;
+      color: var(--warn-text);
+    }
+
+    .cross-links-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .cross-link-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.81rem;
+      font-weight: 700;
+      text-decoration: none;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid transparent;
+      transition: all 0.18s;
+    }
+
+    .cross-link-pill:hover {
+      border-color: var(--primary);
+      background: var(--surface);
+    }
+
+    .cross-link-pill.teal {
+      background: var(--accent-light);
+      color: var(--accent);
+    }
+
+    .cross-link-pill.teal:hover {
+      border-color: var(--accent);
+      background: var(--surface);
     }
 
     /* Cuadro Comparador al final */
     .compare-section {
       margin-top: 32px;
       background: var(--surface);
-      border: 1.5px solid #cbd5e1;
+      border: 1.5px solid var(--border-strong);
       border-radius: var(--radius);
       padding: 24px;
       box-shadow: var(--shadow-sm);
@@ -434,14 +805,14 @@
     }
 
     table.cmp-table th {
-      background: var(--primary);
+      background: #0f4c81;
       color: #fff;
       padding: 12px 14px;
       font-weight: 700;
     }
 
     table.cmp-table th:first-child {
-      background: var(--primary-dark);
+      background: #093358;
       width: 22%;
     }
 
@@ -464,6 +835,11 @@
       font-size: 0.85rem;
     }
 
+    @media (max-width: 860px) {
+      .nav-links { display: none; }
+      .drawer-nav-grid { display: grid; }
+    }
+
     @media (max-width: 720px) {
       .compare-selectors { grid-template-columns: 1fr; }
       .vs-badge { width: fit-content; margin: 0 auto; }
@@ -471,30 +847,10 @@
       .page-header { padding: 24px 20px; }
     }
   </style>
-</head>
-<body>
-  <header class="navbar">
-    <div class="nav-inner">
-      <a href="index.html" class="brand">
-        <span class="brand-icon">+</span>
-        <span>FarmaGuía</span>
-      </a>
-      <nav class="nav-links">
-        <a href="index.html" class="">Inicio</a>
-        <a href="buscador.html" class="active">Buscador</a>
-        <a href="familias.html" class="">Familias</a>
-        <a href="establecimientos.html" class="">Establecimientos</a>
-        <a href="formas.html" class="">Formas</a>
-        <a href="vias.html" class="">Vías</a>
-        <a href="vencimiento.html" class="">Vencimiento</a>
-      </nav>
-    </div>
-  </header>
-
   <style>
     .search-hero-card {
       background: var(--surface);
-      border: 1.5px solid #99f6e4;
+      border: 1.5px solid var(--accent);
       border-radius: var(--radius);
       padding: 24px;
       box-shadow: var(--shadow-md);
@@ -511,7 +867,8 @@
       min-width: 250px;
       padding: 14px 16px;
       border-radius: 12px;
-      border: 2px solid var(--border);
+      border: 2px solid var(--border-strong);
+      background: var(--surface-soft);
       font-family: inherit;
       font-size: 1.02rem;
       color: var(--text);
@@ -520,21 +877,50 @@
     }
     .search-big-input:focus {
       border-color: var(--accent);
+      background: var(--surface);
       box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.14);
     }
-    .chips-wrap {
+    .filter-sale-row {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
       margin-top: 14px;
       align-items: center;
     }
+    .sale-filter-btn {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .sale-filter-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .sale-filter-btn.active {
+      background: var(--btn-primary-bg);
+      border-color: var(--btn-primary-bg);
+      color: #fff;
+    }
+    .chips-wrap {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      align-items: center;
+    }
     .chip-btn {
       padding: 6px 13px;
       border-radius: 999px;
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
       background: var(--surface-soft);
-      color: var(--primary-dark);
+      color: var(--primary);
       font-family: inherit;
       font-size: 0.84rem;
       font-weight: 600;
@@ -553,7 +939,7 @@
     }
     .med-card {
       background: var(--surface);
-      border: 1.5px solid #cbd5e1;
+      border: 1.5px solid var(--border-strong);
       border-left: 6px solid var(--accent);
       border-radius: var(--radius);
       padding: 22px;
@@ -563,9 +949,16 @@
       gap: 10px;
       animation: fadeSlide 0.2s ease;
     }
+    .med-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
     .med-card h3 {
       font-size: 1.24rem;
-      color: var(--primary-dark);
+      color: var(--primary);
     }
     .med-alias {
       font-size: 0.86rem;
@@ -580,17 +973,81 @@
       font-size: 0.95rem;
     }
     .med-field strong {
-      color: var(--primary-dark);
+      color: var(--primary);
     }
     .empty-prompt {
       text-align: center;
       background: var(--surface);
-      border: 1.5px dashed #cbd5e1;
+      border: 1.5px dashed var(--border-strong);
       border-radius: var(--radius);
       padding: 36px 20px;
       color: var(--text-muted);
     }
   </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon">+</span>
+        <span>FarmaGuía</span>
+      </a>
+      <nav class="nav-links" aria-label="Navegación principal">
+        <a href="index.html" class="">Inicio</a>
+        <a href="buscador.html" class="active">Buscador</a>
+        <a href="familias.html" class="">Familias</a>
+        <a href="establecimientos.html" class="">Establecimientos</a>
+        <a href="formas.html" class="">Formas</a>
+        <a href="vias.html" class="">Vías</a>
+        <a href="vencimiento.html" class="">Vencimiento</a>
+      </nav>
+      <button type="button" class="menu-toggle-btn" id="menuToggleBtn" aria-expanded="false" aria-controls="navDropdownDrawer" title="Abrir menú de opciones">
+        <span class="hamburger-symbol" aria-hidden="true">&#9776;</span>
+        <span>Menú</span>
+      </button>
+
+      <div class="dropdown-drawer" id="navDropdownDrawer" role="region" aria-label="Opciones de FarmaGuía">
+        <div class="drawer-section" id="drawerModulesSection">
+          <span class="drawer-title">Módulos de estudio</span>
+          <div class="drawer-nav-grid">
+          <a href="index.html" class="">Inicio</a>
+          <a href="buscador.html" class="active">Buscador</a>
+          <a href="familias.html" class="">Familias</a>
+          <a href="establecimientos.html" class="">Establecimientos</a>
+          <a href="formas.html" class="">Formas</a>
+          <a href="vias.html" class="">Vías</a>
+          <a href="vencimiento.html" class="">Vencimiento</a>
+          </div>
+        </div>
+
+        <div class="drawer-section">
+          <span class="drawer-title">Apariencia y lectura</span>
+          <button type="button" class="drawer-action-btn" id="themeToggleBtn">
+            <span id="themeToggleLabel">Tema oscuro</span>
+            <span id="themeToggleBadge" style="font-size:0.78rem; color:var(--primary); font-weight:800;">Activar</span>
+          </button>
+          <div class="font-scale-group" role="group" aria-label="Tamaño de letra">
+            <button type="button" class="font-btn" data-scale="90">A−</button>
+            <button type="button" class="font-btn" data-scale="100">A</button>
+            <button type="button" class="font-btn" data-scale="112">A+</button>
+          </div>
+        </div>
+
+        <div class="drawer-section">
+          <span class="drawer-title">Herramienta rápida</span>
+          <button type="button" class="drawer-action-btn" id="openGlossaryBtn">
+            <span>Glosario de siglas de récipes</span>
+            <span style="font-size:0.82rem; color:var(--accent); font-weight:800;">Abrir →</span>
+          </button>
+        </div>
+
+        <div class="offline-pill">
+          <span>Modo sin conexión (PWA)</span>
+          <strong id="offlineStatusText" style="color:var(--success);">Listo</strong>
+        </div>
+      </div>
+    </div>
+  </header>
 
   <main class="container">
     <section class="page-header">
@@ -599,12 +1056,12 @@
       <p>
         Escribe el nombre de cualquier medicamento conocido (como <strong>Atamel</strong>, <strong>Ibuprofeno</strong>,
         <strong>Buscapina</strong> o <strong>Omeprazol</strong>) para consultar su grupo farmacológico, principio activo,
-        indicación terapéutica y precauciones de uso.
+        condición de venta e indicación terapéutica.
       </p>
     </section>
 
     <section class="search-hero-card">
-      <label for="medSearchInput" style="font-weight:700; font-size:1rem; color:var(--primary-dark);">
+      <label for="medSearchInput" style="font-weight:700; font-size:1rem; color:var(--primary);">
         Consulta por nombre comercial, principio activo o indicación:
       </label>
       <div class="search-bar-wrap">
@@ -617,6 +1074,14 @@
         />
         <button type="button" class="btn-soft" id="clearSearchBtn">Limpiar</button>
       </div>
+
+      <div class="filter-sale-row">
+        <span style="font-size:0.83rem; color:var(--text-muted); font-weight:600;">Condición de venta:</span>
+        <button type="button" class="sale-filter-btn active" data-sale="todos">Todos</button>
+        <button type="button" class="sale-filter-btn" data-sale="libre">Venta libre</button>
+        <button type="button" class="sale-filter-btn" data-sale="recipe">Requiere récipe médico</button>
+      </div>
+
       <div class="chips-wrap">
         <span style="font-size:0.83rem; color:var(--text-muted); font-weight:600;">Ejemplos rápidos:</span>
         <button type="button" class="chip-btn" data-med="Atamel">Atamel</button>
@@ -633,18 +1098,20 @@
 
     <div id="searchResults" class="results-stack">
       <div class="empty-prompt">
-        <h3 style="margin-bottom:6px; color:#334155;">Escribe un medicamento arriba para comenzar</h3>
+        <h3 style="margin-bottom:6px;">Escribe un medicamento arriba o filtra por condición de venta</h3>
         <p style="font-size:0.92rem;">Puedes buscar tanto por el nombre de la caja (ej. <em>Atamel, Brugesic, Augmentin</em>) como por el componente o síntoma (ej. <em>dolor de cabeza, acidez, alergia</em>).</p>
       </div>
     </div>
   </main>
 
   <script>
-    const MEDS_DATA = [{"nombre": "Atamel", "otros": "Acetaminofén, Paracetamol, Tachipirín, Dolex, Tempra", "familia": "Analgésicos y Antifebriles (Antipiréticos)", "principio": "Acetaminofén (también llamado Paracetamol)", "funcion": "Alivia el dolor de cabeza, dolores musculares o dentales leves y ayuda a bajar la fiebre.", "presentacion": "Tabletas de 500 mg, 650 mg o 1 g; jarabe y gotas para niños.", "cuidado": "No irrita el estómago, pero nunca se debe tomar más de 4 gramos al día en adultos porque puede dañar el hígado."}, {"nombre": "Tachipirín", "otros": "Acetaminofén, Paracetamol, Atamel, Dolex", "familia": "Analgésicos y Antifebriles (Antipiréticos)", "principio": "Acetaminofén (Paracetamol)", "funcion": "Baja la fiebre y alivia dolores leves a moderados como dolor de cabeza o malestar general.", "presentacion": "Jarabe infantil, gotas pediátricas y tabletas.", "cuidado": "Revisar bien la dosis según el peso del niño y no mezclarlo con otros antigripales que ya traigan acetaminofén."}, {"nombre": "Ibuprofeno", "otros": "Brugesic, Advil, Motrin, Ibufen", "familia": "Antiinflamatorios (AINEs)", "principio": "Ibuprofeno", "funcion": "Alivia el dolor (cabeza, muelas, cólicos menstruales, golpes), desinflama y baja la fiebre.", "presentacion": "Tabletas o cápsulas de 400 mg, 600 mg y 800 mg; suspensión líquida para niños.", "cuidado": "Tomarlo siempre después de comer o con un vaso lleno de agua para no irritar el estómago."}, {"nombre": "Brugesic", "otros": "Ibuprofeno, Advil, Motrin", "familia": "Antiinflamatorios (AINEs)", "principio": "Ibuprofeno", "funcion": "Calma dolores musculares, dolor de muelas, dolor menstrual, inflamación y fiebre.", "presentacion": "Grageas / tabletas de 400 mg y 600 mg; suspensión infantil.", "cuidado": "Evitar si tienes gastritis fuerte, úlcera en el estómago o alergia a los antiinflamatorios."}, {"nombre": "Diclofenac", "otros": "Voltaren, Cataflam, Diclofenaco", "familia": "Antiinflamatorios (AINEs)", "principio": "Diclofenac Sódico o Diclofenac Potásico", "funcion": "Alivia dolores fuertes con inflamación, como dolor de espalda (lumbago), torceduras, golpes y dolor articular.", "presentacion": "Tabletas de 50 mg y 75 mg, ampollas inyectables y gel para aplicar en la piel.", "cuidado": "Puede caer pesado al estómago si se toma varios días seguidos; usar bajo indicación médica."}, {"nombre": "Cataflam", "otros": "Diclofenac Potásico, Voltaren", "familia": "Antiinflamatorios (AINEs)", "principio": "Diclofenac Potásico", "funcion": "Alivia rápido el dolor agudo y la inflamación (dolor de muelas, garganta, golpes o cólicos).", "presentacion": "Grageas de 25 mg y 50 mg; gotas y suspensión.", "cuidado": "Tomar junto con comidas para proteger el estómago."}, {"nombre": "Naproxeno", "otros": "Apronax, Flanax", "familia": "Antiinflamatorios (AINEs)", "principio": "Naproxeno Sódico", "funcion": "Alivia dolores musculares, articulares, dolor de cabeza, migraña y dolor menstrual con efecto duradero.", "presentacion": "Tabletas de 275 mg y 550 mg.", "cuidado": "Su efecto dura alrededor de 12 horas; tomar con alimentos."}, {"nombre": "Ketoprofeno", "otros": "Profenid, Ketofen", "familia": "Antiinflamatorios (AINEs)", "principio": "Ketoprofeno", "funcion": "Alivia dolores moderados a intensos por golpes, cirugías, dolor dental o inflamación en articulaciones.", "presentacion": "Cápsulas de 50 mg, tabletas de 100 mg, ampollas y gel.", "cuidado": "Si se usa en gel sobre la piel, evitar que le dé el sol directamente en esa zona."}, {"nombre": "Meloxicam", "otros": "Mobic, Fleximel", "familia": "Antiinflamatorios (AINEs)", "principio": "Meloxicam", "funcion": "Alivia el dolor y la rigidez en articulaciones, artritis, artrosis y dolores de espalda.", "presentacion": "Tabletas de 7.5 mg y 15 mg; ampollas.", "cuidado": "Se toma generalmente una sola vez al día; usar bajo recomendación médica."}, {"nombre": "Aspirina", "otros": "Ácido Acetilsalicílico, Coraspirina, Cardipirina", "familia": "Antiinflamatorios y Antiagregantes Plaquetarios", "principio": "Ácido Acetilsalicílico", "funcion": "En dosis de 500 mg alivia dolor y fiebre; en dosis bajas (81 mg o 100 mg) ayuda a evitar que se formen coágulos en la sangre.", "presentacion": "Tabletas de 81 mg, 100 mg y 500 mg.", "cuidado": "No dar a niños o adolescentes con fiebre o gripe, ni a personas con sangrados o úlceras."}, {"nombre": "Dipirona", "otros": "Novalcina, Bral, Conmel, Metamizol", "familia": "Analgésicos y Antifebriles (Antipiréticos)", "principio": "Dipirona (Metamizol Sódico)", "funcion": "Baja la fiebre muy alta y calma dolores fuertes o cólicos cuando otros analgésicos suaves no alcanzan.", "presentacion": "Tabletas de 500 mg, jarabe, gotas y ampollas.", "cuidado": "Debe usarse bajo prescripción médica y vigilar si la persona es alérgica a este componente."}, {"nombre": "Amoxicilina", "otros": "Amoxal, Trimoxal", "familia": "Antibióticos (Penicilinas)", "principio": "Amoxicilina", "funcion": "Elimina bacterias que causan infecciones en garganta, oídos, senos nasales (sinusitis), vías urinarias y muelas.", "presentacion": "Cápsulas o tabletas de 500 mg y 875 mg; polvo para preparar suspensión líquida.", "cuidado": "Solo se vende con récipe médico. Debe tomarse a la hora exacta y completar todos los días indicados."}, {"nombre": "Augmentin", "otros": "Fulgram, Clavumox, Amoxicilina con Ácido Clavulánico", "familia": "Antibióticos (Penicilinas reforzadas)", "principio": "Amoxicilina + Ácido Clavulánico", "funcion": "Combate infecciones bacterianas más resistentes en vías respiratorias, oídos, piel o dientes.", "presentacion": "Tabletas de 500/125 mg y 875/125 mg; suspensión líquida.", "cuidado": "Tomarlo al empezar a comer ayuda a evitar molestias estomacales o diarrea."}, {"nombre": "Azitromicina", "otros": "Zitromax, Saver, Azigram", "familia": "Antibióticos (Macrólidos)", "principio": "Azitromicina", "funcion": "Trata infecciones respiratorias (bronquitis, faringitis, sinusitis) e infecciones de piel, siendo útil en alérgicos a la penicilina.", "presentacion": "Tabletas de 500 mg y suspensión líquida.", "cuidado": "Suele tomarse 1 vez al día por 3 a 5 días bajo indicación médica."}, {"nombre": "Ciprofloxacina", "otros": "Ciproxina, Ciproflox", "familia": "Antibióticos (Quinolonas)", "principio": "Ciprofloxacina", "funcion": "Combate infecciones urinarias, infecciones intestinales bacterianas y algunas infecciones de piel u oídos.", "presentacion": "Tabletas de 500 mg y 750 mg; gotas y suero.", "cuidado": "No tomar junto con leche, yogur, antiácidos o vitaminas con calcio/hierro porque pierde efecto."}, {"nombre": "Cefadroxilo", "otros": "Duracef, Cefadrox", "familia": "Antibióticos (Cefalosporinas)", "principio": "Cefadroxilo", "funcion": "Trata infecciones en la piel, heridas infectadas, faringitis y algunas infecciones urinarias.", "presentacion": "Cápsulas de 500 mg, tabletas de 1 g y suspensión.", "cuidado": "Cumplir el horario completo indicado por el médico."}, {"nombre": "Albendazol", "otros": "Zentel, Taron", "familia": "Antiparasitarios", "principio": "Albendazol", "funcion": "Elimina lombrices y parásitos intestinales comunes (como áscaris, oxiuros y giardias).", "presentacion": "Tabletas masticables de 200 mg y 400 mg; suspensión líquida.", "cuidado": "Se absorbe mejor si se toma junto con una comida. No usar durante el embarazo."}, {"nombre": "Metronidazol", "otros": "Flagyl, Metren, Flegyl", "familia": "Antiparasitarios y Antibacterianos", "principio": "Metronidazol", "funcion": "Elimina parásitos intestinales (amebas, giardias) e infecciones vaginales o dentales.", "presentacion": "Tabletas de 500 mg, suspensión, óvulos vaginales y gel.", "cuidado": "Prohibido tomar bebidas alcohólicas mientras se usa y hasta 3 días después de terminarlo."}, {"nombre": "Fluconazol", "otros": "Diflucan, Fungocina", "familia": "Antimicóticos (Contra hongos)", "principio": "Fluconazol", "funcion": "Elimina infecciones causadas por hongos, como candidiasis vaginal, hongos en la boca o en la piel.", "presentacion": "Cápsulas de 150 mg y 200 mg.", "cuidado": "Usar según indicación médica, especialmente si se toman otros medicamentos diarios."}, {"nombre": "Omeprazol", "otros": "Losec, Omez, Gastronol", "familia": "Protectores Gástricos", "principio": "Omeprazol", "funcion": "Reduce la producción de ácido en el estómago para aliviar la acidez, gastritis, reflujo y proteger el estómago.", "presentacion": "Cápsulas de 20 mg y 40 mg.", "cuidado": "Tomarlo en ayunas 30 minutos antes del desayuno y tragar la cápsula entera sin abrirla."}, {"nombre": "Esomeprazol", "otros": "Nexium, Esoz", "familia": "Protectores Gástricos", "principio": "Esomeprazol", "funcion": "Controla el reflujo ácido, el ardor estomacal fuerte y ayuda a curar úlceras o gastritis.", "presentacion": "Tabletas o cápsulas de 20 mg y 40 mg.", "cuidado": "Tomar preferiblemente en ayunas antes de la primera comida del día."}, {"nombre": "Pantoprazol", "otros": "Pantoc, Tectum", "familia": "Protectores Gástricos", "principio": "Pantoprazol", "funcion": "Disminuye la acidez del estómago en casos de gastritis, reflujo o cuando se toman muchos antiinflamatorios.", "presentacion": "Tabletas de 20 mg y 40 mg.", "cuidado": "Tragar la tableta entera con agua; no partir ni masticar."}, {"nombre": "Buscapina", "otros": "Butilbromuro de Hioscina, Espasmol", "familia": "Antiespasmódicos (Para cólicos)", "principio": "Butilbromuro de Hioscina", "funcion": "Relaja el intestino y alivia los dolores tipo cólico o retortijones en el abdomen, vesícula o menstruación.", "presentacion": "Grageas de 10 mg, gotas y ampollas.", "cuidado": "Puede producir leve sequedad en la boca."}, {"nombre": "Metoclopramida", "otros": "Irtopan, Primperan, Plasil", "familia": "Antieméticos (Contra náuseas y vómitos)", "principio": "Metoclopramida", "funcion": "Detiene las náuseas, los vómitos y ayuda a vaciar el estómago cuando hay pesadez.", "presentacion": "Tabletas de 10 mg, gotas y ampollas.", "cuidado": "No usar en exceso ni por muchos días seguidos sin control médico."}, {"nombre": "Loperamida", "otros": "Imodium, Loperam", "familia": "Antidiarreicos", "principio": "Loperamida", "funcion": "Frena los movimientos excesivos del intestino para detener la diarrea aguda común.", "presentacion": "Tabletas o cápsulas de 2 mg.", "cuidado": "No usar si la diarrea viene acompañada de fiebre alta o sangre, ni en niños pequeños."}, {"nombre": "Enterogermina", "otros": "Probióticos, Bacillus clausii", "familia": "Restauradores de la Flora Intestinal (Probióticos)", "principio": "Esporas de Bacillus clausii", "funcion": "Recupera las defensas naturales del intestino después de diarreas o tras tomar antibióticos.", "presentacion": "Ampollas bebibles (viales) y cápsulas.", "cuidado": "Se toma únicamente por vía oral (bebida); nunca se inyecta."}, {"nombre": "Loratadina", "otros": "Clarityne, Lorex", "familia": "Antialérgicos (Antihistamínicos)", "principio": "Loratadina", "funcion": "Alivia estornudos, picazón en nariz u ojos, moqueo por alergia y ronchas en la piel.", "presentacion": "Tabletas de 10 mg y jarabe.", "cuidado": "Es de segunda generación, por lo que casi no produce sueño. Se toma 1 vez al día."}, {"nombre": "Cetirizina", "otros": "Zyrtec, Talerc, Cetirivax", "familia": "Antialérgicos (Antihistamínicos)", "principio": "Cetirizina", "funcion": "Controla alergias respiratorias, picazón en la piel, urticaria y reacciones por picaduras de insectos.", "presentacion": "Tabletas de 10 mg, gotas y jarabe.", "cuidado": "Actúa rápido; en algunas personas puede dar un poco de sueño leve."}, {"nombre": "Desloratadina", "otros": "Aerius, Deslorat", "familia": "Antialérgicos (Antihistamínicos)", "principio": "Desloratadina", "funcion": "Alivia los síntomas de rinitis alérgica y urticaria durante 24 horas sin causar somnolencia.", "presentacion": "Tabletas de 5 mg y jarabe.", "cuidado": "Se administra una sola vez al día, con o sin comidas."}, {"nombre": "Clorfeniramina", "otros": "Clorotrimetrón, Clorfenamina", "familia": "Antialérgicos (Antihistamínicos clásicos)", "principio": "Maleato de Clorfeniramina", "funcion": "Calma alergias agudas, estornudos, lagrimeo y picazón intensa.", "presentacion": "Tabletas de 4 mg, jarabe y ampollas.", "cuidado": "Produce bastante sueño; evitar manejar vehículos después de tomarla."}, {"nombre": "Salbutamol", "otros": "Ventolin, Salbutan", "familia": "Broncodilatadores (Para el asma y ahogo)", "principio": "Salbutamol", "funcion": "Abre rápidamente los bronquios para aliviar el silbido en el pecho, la falta de aire y las crisis de asma.", "presentacion": "Inhalador en spray, líquido para nebulizar y jarabe.", "cuidado": "Agitar bien el inhalador antes de usarlo. Puede causar un ligero temblor en las manos."}, {"nombre": "Ambroxol", "otros": "Mucosolvan, Mucorama", "familia": "Mucolíticos y Expectorantes (Para flema)", "principio": "Clorhidrato de Ambroxol", "funcion": "Vuelve más líquida la flema espesa de los bronquios y facilita expulsarla al toser.", "presentacion": "Jarabe adulto e infantil, gotas y tabletas.", "cuidado": "Tomar bastante agua durante el día ayuda a que limpie mejor las vías respiratorias."}, {"nombre": "Teragrip", "otros": "Alivet, Antigripal, Clorace", "familia": "Antigripales Combinados", "principio": "Acetaminofén + Antialérgico + Descongestionante (varía según versión día/noche)", "funcion": "Alivia al mismo tiempo el malestar de gripe, fiebre, dolor de cuerpo, estornudos y nariz tapada.", "presentacion": "Tabletas, sobres granulados para disolver en agua caliente y jarabe.", "cuidado": "No tomar junto con Atamel u otros productos con acetaminofén para no duplicar la dosis. Los de 'noche' dan sueño."}, {"nombre": "Losartán", "otros": "Cozaar, Cormac, Losapres", "familia": "Antihipertensivos (Para la tensión alta)", "principio": "Losartán Potásico", "funcion": "Baja y mantiene controlada la presión arterial alta y protege el corazón y los riñones.", "presentacion": "Tabletas de 50 mg y 100 mg.", "cuidado": "Debe tomarse todos los días a la misma hora aunque te sientas bien; no suspender sin orden médica."}, {"nombre": "Enalapril", "otros": "Renitec, Enaladil", "familia": "Antihipertensivos (Para la tensión alta)", "principio": "Enalapril", "funcion": "Relaja los vasos sanguíneos para bajar la tensión arterial y ayudar al corazón a trabajar mejor.", "presentacion": "Tabletas de 5 mg, 10 mg y 20 mg.", "cuidado": "En algunas personas puede causar una tos seca persistente; si ocurre, comentarlo al médico."}, {"nombre": "Captopril", "otros": "Capoten", "familia": "Antihipertensivos (Para la tensión alta)", "principio": "Captopril", "funcion": "Baja la presión arterial de forma rápida cuando sube de repente o como tratamiento diario.", "presentacion": "Tabletas de 25 mg y 50 mg.", "cuidado": "Se absorbe mejor si se toma 1 hora antes de las comidas."}, {"nombre": "Amlodipino", "otros": "Norvasc, Amlopin", "familia": "Antihipertensivos (Para la tensión alta)", "principio": "Amlodipino", "funcion": "Controla la presión arterial alta durante 24 horas dilatando suavemente las arterias.", "presentacion": "Tabletas de 5 mg y 10 mg.", "cuidado": "Puede causar leve hinchazón en los tobillos en algunas personas."}, {"nombre": "Metformina", "otros": "Glucofage, Glafornil, Diaformina", "familia": "Antidiabéticos Orales (Para el azúcar)", "principio": "Clorhidrato de Metformina", "funcion": "Ayuda a controlar y bajar los niveles de azúcar (glucosa) en la sangre en personas con diabetes tipo 2.", "presentacion": "Tabletas de 500 mg, 850 mg y 1000 mg.", "cuidado": "Tomarla junto con las comidas o justo después para evitar malestar estomacal."}, {"nombre": "Glibenclamida", "otros": "Euglucon, Daonil", "familia": "Antidiabéticos Orales (Para el azúcar)", "principio": "Glibenclamida", "funcion": "Estimula al páncreas para producir más insulina y bajar el azúcar en la sangre.", "presentacion": "Tabletas de 5 mg.", "cuidado": "Nunca saltarse las comidas después de tomarla, porque puede bajar demasiado el azúcar (hipoglucemia)."}, {"nombre": "Atorvastatina", "otros": "Lipitor, Lipostin", "familia": "Hipolipemiantes (Para el colesterol)", "principio": "Atorvastatina", "funcion": "Reduce el colesterol malo y los triglicéridos en la sangre para cuidar las arterias y el corazón.", "presentacion": "Tabletas de 10 mg, 20 mg, 40 mg y 80 mg.", "cuidado": "Suele tomarse preferiblemente en la noche acompañando una alimentación balanceada."}, {"nombre": "Clotrimazol", "otros": "Canesten, Gyno-Canesten", "familia": "Antimicóticos Tópicos (Para hongos en piel/zona íntima)", "principio": "Clotrimazol", "funcion": "Elimina hongos en la piel (pie de atleta, manchas) y candidiasis vaginal.", "presentacion": "Crema tópica al 1%, crema vaginal y óvulos.", "cuidado": "Aplicar sobre la piel limpia y seca durante todos los días indicados aunque desaparezca la picazón antes."}, {"nombre": "Ácido Fólico", "otros": "Folac, Vitamina B9", "familia": "Vitaminas y Suplementos", "principio": "Ácido Fólico", "funcion": "Ayuda a formar glóbulos rojos sanos, previene cierto tipo de anemia y es fundamental durante el embarazo.", "presentacion": "Tabletas de 5 mg y 10 mg.", "cuidado": "Suplemento seguro de uso diario bajo indicación médica."}, {"nombre": "Suero Oral", "otros": "Sales de Rehidratación Oral, Pedialyte, Hidrolit", "familia": "Hidratantes y Electrolitos", "principio": "Sodio, Potasio, Cloruro, Citrato y Glucosa", "funcion": "Repone el agua y las sales minerales que pierde el cuerpo por diarrea, vómitos o calor excesivo.", "presentacion": "Sobres en polvo para disolver en 1 litro de agua hervida/potable y botellas listas para tomar.", "cuidado": "Si se prepara en sobre, usar exactamente 1 litro de agua y desechar lo que sobre después de 24 horas."}];
+    const MEDS_DATA = [{"nombre": "Atamel", "otros": "Acetaminofén, Paracetamol, Tachipirín, Dolex, Tempra", "familia": "Analgésicos y Antifebriles (Antipiréticos)", "famId": "fam-antipireticos", "venta": "libre", "principio": "Acetaminofén (también llamado Paracetamol)", "funcion": "Alivia el dolor de cabeza, dolores musculares o dentales leves y ayuda a bajar la fiebre.", "presentacion": "Tabletas de 500 mg, 650 mg o 1 g; jarabe y gotas para niños.", "cuidado": "No irrita el estómago, pero nunca se debe tomar más de 4 gramos al día en adultos porque puede dañar el hígado."}, {"nombre": "Tachipirín", "otros": "Acetaminofén, Paracetamol, Atamel, Dolex", "familia": "Analgésicos y Antifebriles (Antipiréticos)", "famId": "fam-antipireticos", "venta": "libre", "principio": "Acetaminofén (Paracetamol)", "funcion": "Baja la fiebre y alivia dolores leves a moderados como dolor de cabeza o malestar general.", "presentacion": "Jarabe infantil, gotas pediátricas y tabletas.", "cuidado": "Revisar bien la dosis según el peso del niño y no mezclarlo con otros antigripales que ya traigan acetaminofén."}, {"nombre": "Ibuprofeno", "otros": "Brugesic, Advil, Motrin, Ibufen", "familia": "Antiinflamatorios (AINEs)", "famId": "fam-aines", "venta": "libre", "principio": "Ibuprofeno", "funcion": "Alivia el dolor (cabeza, muelas, cólicos menstruales, golpes), desinflama y baja la fiebre.", "presentacion": "Tabletas o cápsulas de 400 mg, 600 mg y 800 mg; suspensión líquida para niños.", "cuidado": "Tomarlo siempre después de comer o con un vaso lleno de agua para no irritar el estómago."}, {"nombre": "Brugesic", "otros": "Ibuprofeno, Advil, Motrin", "familia": "Antiinflamatorios (AINEs)", "famId": "fam-aines", "venta": "libre", "principio": "Ibuprofeno", "funcion": "Calma dolores musculares, dolor de muelas, dolor menstrual, inflamación y fiebre.", "presentacion": "Grageas / tabletas de 400 mg y 600 mg; suspensión infantil.", "cuidado": "Evitar si tienes gastritis fuerte, úlcera en el estómago o alergia a los antiinflamatorios."}, {"nombre": "Diclofenac", "otros": "Voltaren, Cataflam, Diclofenaco", "familia": "Antiinflamatorios (AINEs)", "famId": "fam-aines", "venta": "recipe", "principio": "Diclofenac Sódico o Diclofenac Potásico", "funcion": "Alivia dolores fuertes con inflamación, como dolor de espalda (lumbago), torceduras, golpes y dolor articular.", "presentacion": "Tabletas de 50 mg y 75 mg, ampollas inyectables y gel para aplicar en la piel.", "cuidado": "Puede caer pesado al estómago si se toma varios días seguidos; usar bajo indicación médica."}, {"nombre": "Cataflam", "otros": "Diclofenac Potásico, Voltaren", "familia": "Antiinflamatorios (AINEs)", "famId": "fam-aines", "venta": "recipe", "principio": "Diclofenac Potásico", "funcion": "Alivia rápido el dolor agudo y la inflamación (dolor de muelas, garganta, golpes o cólicos).", "presentacion": "Grageas de 25 mg y 50 mg; gotas y suspensión.", "cuidado": "Tomar junto con comidas para proteger el estómago."}, {"nombre": "Naproxeno", "otros": "Apronax, Flanax", "familia": "Antiinflamatorios (AINEs)", "famId": "fam-aines", "venta": "recipe", "principio": "Naproxeno Sódico", "funcion": "Alivia dolores musculares, articulares, dolor de cabeza, migraña y dolor menstrual con efecto duradero.", "presentacion": "Tabletas de 275 mg y 550 mg.", "cuidado": "Su efecto dura alrededor de 12 horas; tomar con alimentos."}, {"nombre": "Ketoprofeno", "otros": "Profenid, Ketofen", "familia": "Antiinflamatorios (AINEs)", "famId": "fam-aines", "venta": "recipe", "principio": "Ketoprofeno", "funcion": "Alivia dolores moderados a intensos por golpes, cirugías, dolor dental o inflamación en articulaciones.", "presentacion": "Cápsulas de 50 mg, tabletas de 100 mg, ampollas y gel.", "cuidado": "Si se usa en gel sobre la piel, evitar que le dé el sol directamente en esa zona."}, {"nombre": "Meloxicam", "otros": "Mobic, Fleximel", "familia": "Antiinflamatorios (AINEs)", "famId": "fam-aines", "venta": "recipe", "principio": "Meloxicam", "funcion": "Alivia el dolor y la rigidez en articulaciones, artritis, artrosis y dolores de espalda.", "presentacion": "Tabletas de 7.5 mg y 15 mg; ampollas.", "cuidado": "Se toma generalmente una sola vez al día; usar bajo recomendación médica."}, {"nombre": "Aspirina", "otros": "Ácido Acetilsalicílico, Coraspirina, Cardipirina", "familia": "Antiinflamatorios y Antiagregantes Plaquetarios", "famId": "fam-aines", "venta": "libre", "principio": "Ácido Acetilsalicílico", "funcion": "En dosis de 500 mg alivia dolor y fiebre; en dosis bajas (81 mg o 100 mg) ayuda a evitar que se formen coágulos en la sangre.", "presentacion": "Tabletas de 81 mg, 100 mg y 500 mg.", "cuidado": "No dar a niños o adolescentes con fiebre o gripe, ni a personas con sangrados o úlceras."}, {"nombre": "Dipirona", "otros": "Novalcina, Bral, Conmel, Metamizol", "familia": "Analgésicos y Antifebriles (Antipiréticos)", "famId": "fam-antipireticos", "venta": "recipe", "principio": "Dipirona (Metamizol Sódico)", "funcion": "Baja la fiebre muy alta y calma dolores fuertes o cólicos cuando otros analgésicos suaves no alcanzan.", "presentacion": "Tabletas de 500 mg, jarabe, gotas y ampollas.", "cuidado": "Debe usarse bajo prescripción médica y vigilar si la persona es alérgica a este componente."}, {"nombre": "Amoxicilina", "otros": "Amoxal, Trimoxal", "familia": "Antibióticos (Penicilinas)", "famId": "fam-antibioticos", "venta": "recipe", "principio": "Amoxicilina", "funcion": "Elimina bacterias que causan infecciones en garganta, oídos, senos nasales (sinusitis), vías urinarias y muelas.", "presentacion": "Cápsulas o tabletas de 500 mg y 875 mg; polvo para preparar suspensión líquida.", "cuidado": "Solo se vende con récipe médico. Debe tomarse a la hora exacta y completar todos los días indicados."}, {"nombre": "Augmentin", "otros": "Fulgram, Clavumox, Amoxicilina con Ácido Clavulánico", "familia": "Antibióticos (Penicilinas reforzadas)", "famId": "fam-antibioticos", "venta": "recipe", "principio": "Amoxicilina + Ácido Clavulánico", "funcion": "Combate infecciones bacterianas más resistentes en vías respiratorias, oídos, piel o dientes.", "presentacion": "Tabletas de 500/125 mg y 875/125 mg; suspensión líquida.", "cuidado": "Tomarlo al empezar a comer ayuda a evitar molestias estomacales o diarrea."}, {"nombre": "Azitromicina", "otros": "Zitromax, Saver, Azigram", "familia": "Antibióticos (Macrólidos)", "famId": "fam-antibioticos", "venta": "recipe", "principio": "Azitromicina", "funcion": "Trata infecciones respiratorias (bronquitis, faringitis, sinusitis) e infecciones de piel, siendo útil en alérgicos a la penicilina.", "presentacion": "Tabletas de 500 mg y suspensión líquida.", "cuidado": "Suele tomarse 1 vez al día por 3 a 5 días bajo indicación médica."}, {"nombre": "Ciprofloxacina", "otros": "Ciproxina, Ciproflox", "familia": "Antibióticos (Quinolonas)", "famId": "fam-antibioticos", "venta": "recipe", "principio": "Ciprofloxacina", "funcion": "Combate infecciones urinarias, infecciones intestinales bacterianas y algunas infecciones de piel u oídos.", "presentacion": "Tabletas de 500 mg y 750 mg; gotas y suero.", "cuidado": "No tomar junto con leche, yogur, antiácidos o vitaminas con calcio/hierro porque pierde efecto."}, {"nombre": "Cefadroxilo", "otros": "Duracef, Cefadrox", "familia": "Antibióticos (Cefalosporinas)", "famId": "fam-antibioticos", "venta": "recipe", "principio": "Cefadroxilo", "funcion": "Trata infecciones en la piel, heridas infectadas, faringitis y algunas infecciones urinarias.", "presentacion": "Cápsulas de 500 mg, tabletas de 1 g y suspensión.", "cuidado": "Cumplir el horario completo indicado por el médico."}, {"nombre": "Albendazol", "otros": "Zentel, Taron", "familia": "Antiparasitarios", "famId": "fam-antiparasitarios", "venta": "recipe", "principio": "Albendazol", "funcion": "Elimina lombrices y parásitos intestinales comunes (como áscaris, oxiuros y giardias).", "presentacion": "Tabletas masticables de 200 mg y 400 mg; suspensión líquida.", "cuidado": "Se absorbe mejor si se toma junto con una comida. No usar durante el embarazo."}, {"nombre": "Metronidazol", "otros": "Flagyl, Metren, Flegyl", "familia": "Antiparasitarios y Antibacterianos", "famId": "fam-antiparasitarios", "venta": "recipe", "principio": "Metronidazol", "funcion": "Elimina parásitos intestinales (amebas, giardias) e infecciones vaginales o dentales.", "presentacion": "Tabletas de 500 mg, suspensión, óvulos vaginales y gel.", "cuidado": "Prohibido tomar bebidas alcohólicas mientras se usa y hasta 3 días después de terminarlo."}, {"nombre": "Fluconazol", "otros": "Diflucan, Fungocina", "familia": "Antimicóticos (Contra hongos)", "famId": "fam-antiparasitarios", "venta": "recipe", "principio": "Fluconazol", "funcion": "Elimina infecciones causadas por hongos, como candidiasis vaginal, hongos en la boca o en la piel.", "presentacion": "Cápsulas de 150 mg y 200 mg.", "cuidado": "Usar según indicación médica, especialmente si se toman otros medicamentos diarios."}, {"nombre": "Omeprazol", "otros": "Losec, Omez, Gastronol", "familia": "Protectores Gástricos", "famId": "fam-gastroprotectores", "venta": "libre", "principio": "Omeprazol", "funcion": "Reduce la producción de ácido en el estómago para aliviar la acidez, gastritis, reflujo y proteger el estómago.", "presentacion": "Cápsulas de 20 mg y 40 mg.", "cuidado": "Tomarlo en ayunas 30 minutos antes del desayuno y tragar la cápsula entera sin abrirla."}, {"nombre": "Esomeprazol", "otros": "Nexium, Esoz", "familia": "Protectores Gástricos", "famId": "fam-gastroprotectores", "venta": "libre", "principio": "Esomeprazol", "funcion": "Controla el reflujo ácido, el ardor estomacal fuerte y ayuda a curar úlceras o gastritis.", "presentacion": "Tabletas o cápsulas de 20 mg y 40 mg.", "cuidado": "Tomar preferiblemente en ayunas antes de la primera comida del día."}, {"nombre": "Pantoprazol", "otros": "Pantoc, Tectum", "familia": "Protectores Gástricos", "famId": "fam-gastroprotectores", "venta": "libre", "principio": "Pantoprazol", "funcion": "Disminuye la acidez del estómago en casos de gastritis, reflujo o cuando se toman muchos antiinflamatorios.", "presentacion": "Tabletas de 20 mg y 40 mg.", "cuidado": "Tragar la tableta entera con agua; no partir ni masticar."}, {"nombre": "Buscapina", "otros": "Butilbromuro de Hioscina, Espasmol", "familia": "Antiespasmódicos (Para cólicos)", "famId": "fam-antiespasmodicos", "venta": "libre", "principio": "Butilbromuro de Hioscina", "funcion": "Relaja el intestino y alivia los dolores tipo cólico o retortijones en el abdomen, vesícula o menstruación.", "presentacion": "Grageas de 10 mg, gotas y ampollas.", "cuidado": "Puede producir leve sequedad en la boca."}, {"nombre": "Metoclopramida", "otros": "Irtopan, Primperan, Plasil", "familia": "Antieméticos (Contra náuseas y vómitos)", "famId": "fam-antiespasmodicos", "venta": "recipe", "principio": "Metoclopramida", "funcion": "Detiene las náuseas, los vómitos y ayuda a vaciar el estómago cuando hay pesadez.", "presentacion": "Tabletas de 10 mg, gotas y ampollas.", "cuidado": "No usar en exceso ni por muchos días seguidos sin control médico."}, {"nombre": "Loperamida", "otros": "Imodium, Loperam", "familia": "Antidiarreicos", "famId": "fam-antiespasmodicos", "venta": "libre", "principio": "Loperamida", "funcion": "Frena los movimientos excesivos del intestino para detener la diarrea aguda común.", "presentacion": "Tabletas o cápsulas de 2 mg.", "cuidado": "No usar si la diarrea viene acompañada de fiebre alta o sangre, ni en niños pequeños."}, {"nombre": "Enterogermina", "otros": "Probióticos, Bacillus clausii", "familia": "Restauradores de la Flora Intestinal (Probióticos)", "famId": "fam-antiespasmodicos", "venta": "libre", "principio": "Esporas de Bacillus clausii", "funcion": "Recupera las defensas naturales del intestino después de diarreas o tras tomar antibióticos.", "presentacion": "Ampollas bebibles (viales) y cápsulas.", "cuidado": "Se toma únicamente por vía oral (bebida); nunca se inyecta."}, {"nombre": "Loratadina", "otros": "Clarityne, Lorex", "familia": "Antialérgicos (Antihistamínicos)", "famId": "fam-antihistaminicos", "venta": "libre", "principio": "Loratadina", "funcion": "Alivia estornudos, picazón en nariz u ojos, moqueo por alergia y ronchas en la piel.", "presentacion": "Tabletas de 10 mg y jarabe.", "cuidado": "Es de segunda generación, por lo que casi no produce sueño. Se toma 1 vez al día."}, {"nombre": "Cetirizina", "otros": "Zyrtec, Talerc, Cetirivax", "familia": "Antialérgicos (Antihistamínicos)", "famId": "fam-antihistaminicos", "venta": "libre", "principio": "Cetirizina", "funcion": "Controla alergias respiratorias, picazón en la piel, urticaria y reacciones por picaduras de insectos.", "presentacion": "Tabletas de 10 mg, gotas y jarabe.", "cuidado": "Actúa rápido; en algunas personas puede dar un poco de sueño leve."}, {"nombre": "Desloratadina", "otros": "Aerius, Deslorat", "familia": "Antialérgicos (Antihistamínicos)", "famId": "fam-antihistaminicos", "venta": "libre", "principio": "Desloratadina", "funcion": "Alivia los síntomas de rinitis alérgica y urticaria durante 24 horas sin causar somnolencia.", "presentacion": "Tabletas de 5 mg y jarabe.", "cuidado": "Se administra una sola vez al día, con o sin comidas."}, {"nombre": "Clorfeniramina", "otros": "Clorotrimetrón, Clorfenamina", "familia": "Antialérgicos (Antihistamínicos clásicos)", "famId": "fam-antihistaminicos", "venta": "libre", "principio": "Maleato de Clorfeniramina", "funcion": "Calma alergias agudas, estornudos, lagrimeo y picazón intensa.", "presentacion": "Tabletas de 4 mg, jarabe y ampollas.", "cuidado": "Produce bastante sueño; evitar manejar vehículos después de tomarla."}, {"nombre": "Salbutamol", "otros": "Ventolin, Salbutan", "familia": "Broncodilatadores (Para el asma y ahogo)", "famId": "fam-broncodilatadores", "venta": "recipe", "principio": "Salbutamol", "funcion": "Abre rápidamente los bronquios para aliviar el silbido en el pecho, la falta de aire y las crisis de asma.", "presentacion": "Inhalador en spray, líquido para nebulizar y jarabe.", "cuidado": "Agitar bien el inhalador antes de usarlo. Puede causar un ligero temblor en las manos."}, {"nombre": "Ambroxol", "otros": "Mucosolvan, Mucorama", "familia": "Mucolíticos y Expectorantes (Para flema)", "famId": "fam-broncodilatadores", "venta": "libre", "principio": "Clorhidrato de Ambroxol", "funcion": "Vuelve más líquida la flema espesa de los bronquios y facilita expulsarla al toser.", "presentacion": "Jarabe adulto e infantil, gotas y tabletas.", "cuidado": "Tomar bastante agua durante el día ayuda a que limpie mejor las vías respiratorias."}, {"nombre": "Teragrip", "otros": "Alivet, Antigripal, Clorace", "familia": "Antigripales Combinados", "famId": "fam-antipireticos", "venta": "libre", "principio": "Acetaminofén + Antialérgico + Descongestionante (varía según versión día/noche)", "funcion": "Alivia al mismo tiempo el malestar de gripe, fiebre, dolor de cuerpo, estornudos y nariz tapada.", "presentacion": "Tabletas, sobres granulados para disolver en agua caliente y jarabe.", "cuidado": "No tomar junto con Atamel u otros productos con acetaminofén para no duplicar la dosis. Los de 'noche' dan sueño."}, {"nombre": "Losartán", "otros": "Cozaar, Cormac, Losapres", "familia": "Antihipertensivos (Para la tensión alta)", "famId": "fam-antihipertensivos", "venta": "recipe", "principio": "Losartán Potásico", "funcion": "Baja y mantiene controlada la presión arterial alta y protege el corazón y los riñones.", "presentacion": "Tabletas de 50 mg y 100 mg.", "cuidado": "Debe tomarse todos los días a la misma hora aunque te sientas bien; no suspender sin orden médica."}, {"nombre": "Enalapril", "otros": "Renitec, Enaladil", "familia": "Antihipertensivos (Para la tensión alta)", "famId": "fam-antihipertensivos", "venta": "recipe", "principio": "Enalapril", "funcion": "Relaja los vasos sanguíneos para bajar la tensión arterial y ayudar al corazón a trabajar mejor.", "presentacion": "Tabletas de 5 mg, 10 mg y 20 mg.", "cuidado": "En algunas personas puede causar una tos seca persistente; si ocurre, comentarlo al médico."}, {"nombre": "Captopril", "otros": "Capoten", "familia": "Antihipertensivos (Para la tensión alta)", "famId": "fam-antihipertensivos", "venta": "recipe", "principio": "Captopril", "funcion": "Baja la presión arterial de forma rápida cuando sube de repente o como tratamiento diario.", "presentacion": "Tabletas de 25 mg y 50 mg.", "cuidado": "Se absorbe mejor si se toma 1 hora antes de las comidas."}, {"nombre": "Amlodipino", "otros": "Norvasc, Amlopin", "familia": "Antihipertensivos (Para la tensión alta)", "famId": "fam-antihipertensivos", "venta": "recipe", "principio": "Amlodipino", "funcion": "Controla la presión arterial alta durante 24 horas dilatando suavemente las arterias.", "presentacion": "Tabletas de 5 mg y 10 mg.", "cuidado": "Puede causar leve hinchazón en los tobillos en algunas personas."}, {"nombre": "Metformina", "otros": "Glucofage, Glafornil, Diaformina", "familia": "Antidiabéticos Orales (Para el azúcar)", "famId": "fam-hipoglucemiantes", "venta": "recipe", "principio": "Clorhidrato de Metformina", "funcion": "Ayuda a controlar y bajar los niveles de azúcar (glucosa) en la sangre en personas con diabetes tipo 2.", "presentacion": "Tabletas de 500 mg, 850 mg y 1000 mg.", "cuidado": "Tomarla junto con las comidas o justo después para evitar malestar estomacal."}, {"nombre": "Glibenclamida", "otros": "Euglucon, Daonil", "familia": "Antidiabéticos Orales (Para el azúcar)", "famId": "fam-hipoglucemiantes", "venta": "recipe", "principio": "Glibenclamida", "funcion": "Estimula al páncreas para producir más insulina y bajar el azúcar en la sangre.", "presentacion": "Tabletas de 5 mg.", "cuidado": "Nunca saltarse las comidas después de tomarla, porque puede bajar demasiado el azúcar (hipoglucemia)."}, {"nombre": "Atorvastatina", "otros": "Lipitor, Lipostin", "familia": "Hipolipemiantes (Para el colesterol)", "famId": "fam-antihipertensivos", "venta": "recipe", "principio": "Atorvastatina", "funcion": "Reduce el colesterol malo y los triglicéridos en la sangre para cuidar las arterias y el corazón.", "presentacion": "Tabletas de 10 mg, 20 mg, 40 mg y 80 mg.", "cuidado": "Suele tomarse preferiblemente en la noche acompañando una alimentación balanceada."}, {"nombre": "Clotrimazol", "otros": "Canesten, Gyno-Canesten", "familia": "Antimicóticos Tópicos (Para hongos en piel/zona íntima)", "famId": "fam-antiparasitarios", "venta": "libre", "principio": "Clotrimazol", "funcion": "Elimina hongos en la piel (pie de atleta, manchas) y candidiasis vaginal.", "presentacion": "Crema tópica al 1%, crema vaginal y óvulos.", "cuidado": "Aplicar sobre la piel limpia y seca durante todos los días indicados aunque desaparezca la picazón antes."}, {"nombre": "Ácido Fólico", "otros": "Folac, Vitamina B9", "familia": "Vitaminas y Suplementos", "famId": "fam-antipireticos", "venta": "libre", "principio": "Ácido Fólico", "funcion": "Ayuda a formar glóbulos rojos sanos, previene cierto tipo de anemia y es fundamental durante el embarazo.", "presentacion": "Tabletas de 5 mg y 10 mg.", "cuidado": "Suplemento seguro de uso diario bajo indicación médica."}, {"nombre": "Suero Oral", "otros": "Sales de Rehidratación Oral, Pedialyte, Hidrolit", "familia": "Hidratantes y Electrolitos", "famId": "fam-antiespasmodicos", "venta": "libre", "principio": "Sodio, Potasio, Cloruro, Citrato y Glucosa", "funcion": "Repone el agua y las sales minerales que pierde el cuerpo por diarrea, vómitos o calor excesivo.", "presentacion": "Sobres en polvo para disolver en 1 litro de agua hervida/potable y botellas listas para tomar.", "cuidado": "Si se prepara en sobre, usar exactamente 1 litro de agua y desechar lo que sobre después de 24 horas."}];
 
     const inputEl = document.getElementById("medSearchInput");
     const resultsEl = document.getElementById("searchResults");
     const clearBtn = document.getElementById("clearSearchBtn");
+    const saleBtns = Array.from(document.querySelectorAll(".sale-filter-btn"));
+    let activeSaleFilter = "todos";
 
     function normalizeText(str) {
       return str.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
@@ -652,10 +1119,10 @@
 
     function searchMeds(rawQuery) {
       const q = normalizeText(rawQuery);
-      if (!q) {
+      if (!q && activeSaleFilter === "todos") {
         resultsEl.innerHTML = `
           <div class="empty-prompt">
-            <h3 style="margin-bottom:6px; color:#334155;">Escribe un medicamento arriba para comenzar</h3>
+            <h3 style="margin-bottom:6px;">Escribe un medicamento arriba o filtra por condición de venta</h3>
             <p style="font-size:0.92rem;">Puedes buscar tanto por el nombre de la caja (ej. <em>Atamel, Brugesic, Augmentin</em>) como por el componente o síntoma (ej. <em>dolor de cabeza, acidez, alergia</em>).</p>
           </div>
         `;
@@ -663,6 +1130,9 @@
       }
 
       const matches = MEDS_DATA.filter(item => {
+        const saleOk = activeSaleFilter === "todos" || item.venta === activeSaleFilter;
+        if (!saleOk) return false;
+        if (!q) return true;
         const hay = normalizeText(
           item.nombre + " " + item.otros + " " + item.familia + " " + item.principio + " " + item.funcion
         );
@@ -672,17 +1142,24 @@
       if (matches.length === 0) {
         resultsEl.innerHTML = `
           <div class="alert-tip warn" style="font-size:0.95rem;">
-            No encontramos "<strong>${rawQuery}</strong>" en la lista de medicamentos comunes. Revisa si está bien escrito o prueba con otro nombre de la caja.
+            No encontramos coincidencias para "<strong>${rawQuery}</strong>" con el filtro seleccionado. Revisa si está bien escrito o cambia el filtro de condición de venta.
           </div>
         `;
         return;
       }
 
-      resultsEl.innerHTML = matches.map(m => `
+      resultsEl.innerHTML = matches.map(m => {
+        const saleBadge = m.venta === "libre"
+          ? `<span class="badge badge-green">Venta libre</span>`
+          : `<span class="badge badge-red">Requiere récipe médico</span>`;
+        return `
         <article class="med-card">
-          <div>
-            <h3>${m.nombre}</h3>
-            <p class="med-alias">Sinonimia / Nombres comerciales: ${m.otros}</p>
+          <div class="med-card-top">
+            <div>
+              <h3>${m.nombre}</h3>
+              <p class="med-alias">Sinonimia / Nombres comerciales: ${m.otros}</p>
+            </div>
+            ${saleBadge}
           </div>
           <div class="med-field">
             <strong>Grupo farmacológico:</strong> ${m.familia}
@@ -695,27 +1172,240 @@
           </div>
           <p class="info-row"><strong>Formas farmacéuticas disponibles:</strong> ${m.presentacion}</p>
           <div class="alert-tip warn"><strong>Precauciones y advertencias:</strong> ${m.cuidado}</div>
+          <div class="cross-links-row">
+            <a href="familias.html#${m.famId}" class="cross-link-pill">Ver grupo en Familias →</a>
+            <a href="formas.html" class="cross-link-pill teal">Ver Formas Farmacéuticas →</a>
+          </div>
         </article>
-      `).join("");
+      `;
+      }).join("");
     }
 
     inputEl.addEventListener("input", () => searchMeds(inputEl.value));
     clearBtn.addEventListener("click", () => {
       inputEl.value = "";
+      activeSaleFilter = "todos";
+      saleBtns.forEach(b => b.classList.toggle("active", b.dataset.sale === "todos"));
       searchMeds("");
       inputEl.focus();
     });
+
+    saleBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeSaleFilter = btn.dataset.sale;
+        saleBtns.forEach(b => b.classList.toggle("active", b === btn));
+        searchMeds(inputEl.value);
+      });
+    });
+
     document.querySelectorAll(".chip-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         inputEl.value = btn.dataset.med;
         searchMeds(btn.dataset.med);
       });
     });
+
+    // Leer consulta ?q= si viene desde Inicio u otro módulo
+    const params = new URLSearchParams(window.location.search);
+    const initialQuery = params.get("q");
+    if (initialQuery) {
+      inputEl.value = initialQuery;
+      searchMeds(initialQuery);
+    }
   </script>
+
+  <!-- Modal Glosario de Siglas Médicas en Récipes -->
+  <div class="modal-backdrop" id="glossaryModal" role="dialog" aria-modal="true" aria-labelledby="glossaryModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="glossaryModalTitle" style="font-size:1.15rem;">Glosario de Siglas de Récipes</h2>
+          <p style="font-size:0.82rem; color:var(--text-muted);">Abreviaturas frecuentes en prescripciones e indicaciones médicas</p>
+        </div>
+        <button type="button" class="modal-close-btn" id="closeGlossaryBtn">Cerrar ✕</button>
+      </div>
+      <div class="modal-search-bar">
+        <input type="text" id="glossarySearchInput" class="modal-search-input" placeholder="Buscar sigla o término (ej. VO, IM, cada 8, ampolla, SOS)..." autocomplete="off" />
+      </div>
+      <div class="modal-body" id="glossaryList"></div>
+    </div>
+  </div>
 
   <footer>
     <p><strong>FarmaGuía</strong> — Guía práctica y sencilla sobre medicamentos y farmacia.</p>
     <p style="margin-top:4px; font-size:0.8rem;">Información educativa de consulta rápida. Ante cualquier duda médica, consulta siempre con un profesional de la salud.</p>
   </footer>
+
+  <script>
+    (function() {
+      // 1. Menú desplegable (☰)
+      const menuBtn = document.getElementById("menuToggleBtn");
+      const drawer = document.getElementById("navDropdownDrawer");
+
+      if (menuBtn && drawer) {
+        menuBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const isOpen = drawer.classList.toggle("open");
+          menuBtn.setAttribute("aria-expanded", String(isOpen));
+        });
+
+        document.addEventListener("click", (e) => {
+          if (drawer.classList.contains("open") && !drawer.contains(e.target) && !menuBtn.contains(e.target)) {
+            drawer.classList.remove("open");
+            menuBtn.setAttribute("aria-expanded", "false");
+          }
+        });
+
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") {
+            drawer.classList.remove("open");
+            menuBtn.setAttribute("aria-expanded", "false");
+            const modal = document.getElementById("glossaryModal");
+            if (modal) modal.classList.remove("open");
+          }
+        });
+      }
+
+      // 2. Tema Claro / Oscuro con persistencia en localStorage
+      const themeBtn = document.getElementById("themeToggleBtn");
+      const themeLabel = document.getElementById("themeToggleLabel");
+      const themeBadge = document.getElementById("themeToggleBadge");
+
+      function syncThemeUI() {
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        if (themeLabel) themeLabel.textContent = isDark ? "Tema claro" : "Tema oscuro";
+        if (themeBadge) themeBadge.textContent = isDark ? "Activar" : "Activar";
+      }
+
+      syncThemeUI();
+
+      if (themeBtn) {
+        themeBtn.addEventListener("click", () => {
+          const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+          if (isDark) {
+            document.documentElement.removeAttribute("data-theme");
+            try { localStorage.setItem("farmaguia_theme", "light"); } catch (e) {}
+          } else {
+            document.documentElement.setAttribute("data-theme", "dark");
+            try { localStorage.setItem("farmaguia_theme", "dark"); } catch (e) {}
+          }
+          syncThemeUI();
+        });
+      }
+
+      // 3. Tamaño de texto (A-, A, A+) con persistencia en localStorage
+      const fontBtns = Array.from(document.querySelectorAll(".font-btn"));
+      function applyFontScale(scale) {
+        document.documentElement.style.fontSize = scale + "%";
+        fontBtns.forEach(b => b.classList.toggle("active", b.dataset.scale === String(scale)));
+        try { localStorage.setItem("farmaguia_font_scale", String(scale)); } catch (e) {}
+      }
+
+      let initialScale = "100";
+      try {
+        initialScale = localStorage.getItem("farmaguia_font_scale") || "100";
+      } catch (e) {}
+      fontBtns.forEach(b => b.classList.toggle("active", b.dataset.scale === initialScale));
+
+      fontBtns.forEach(btn => {
+        btn.addEventListener("click", () => applyFontScale(btn.dataset.scale));
+      });
+
+      // 4. Glosario de Siglas de Récipes (abreviaturas al final entre paréntesis)
+      const GLOSSARY_DATA = [
+        { term: "Vía Oral (VO)", desc: "El medicamento se administra por la boca y se traga (tabletas, cápsulas, jarabes o suspensiones)." },
+        { term: "Vía Sublingual (SL)", desc: "La tableta se coloca debajo de la lengua hasta disolverse por completo, sin tragar ni masticar." },
+        { term: "Vía Intramuscular (IM)", desc: "Inyección aplicada profundamente en el tejido muscular (generalmente glúteo o músculo deltoides)." },
+        { term: "Vía Intravenosa (IV)", desc: "Administración directa dentro de una vena mediante inyección o infusión (suero)." },
+        { term: "Vía Subcutánea (SC)", desc: "Inyección aplicada en la capa de tejido graso justo debajo de la piel (ej. insulinas y vacunas)." },
+        { term: "Vía Intradérmica (ID)", desc: "Aplicación muy superficial dentro de la dermis (pruebas de sensibilidad, tuberculina o BCG)." },
+        { term: "Vía Tópica (TOP)", desc: "Aplicación externa directa sobre la piel (cremas, pomadas, ungüentos, geles o lociones)." },
+        { term: "Vía Oftálmica (OFT)", desc: "Colirios o ungüentos aplicados directamente en el saco conjuntival del ojo." },
+        { term: "Vía Ótica (OT)", desc: "Gotas aplicadas en el conducto auditivo externo (oído)." },
+        { term: "Vía Nasal (NAS)", desc: "Gotas o inhaladores atomizados aplicados dentro de las fosas nasales." },
+        { term: "Vía Inhalatoria (INH)", desc: "Aerosoles o nebulizaciones inspiradas por boca o nariz hacia los bronquios y pulmones." },
+        { term: "Vía Rectal (VR)", desc: "Supositorios o enemas administrados a través del recto." },
+        { term: "Vía Vaginal (VV)", desc: "Óvulos, tabletas o cremas administrados dentro de la cavidad vaginal." },
+        { term: "Cada 6 horas (c/6h)", desc: "Tomar o aplicar 4 dosis al día manteniendo intervalos regulares de 6 horas." },
+        { term: "Cada 8 horas (c/8h)", desc: "Tomar o aplicar 3 dosis al día (por ejemplo: 6:00 a.m., 2:00 p.m. y 10:00 p.m.)." },
+        { term: "Cada 12 horas (c/12h)", desc: "Tomar o aplicar 2 dosis al día con 12 horas de diferencia entre cada toma." },
+        { term: "Cada 24 horas (c/24h)", desc: "Una sola dosis al día, tomada siempre a la misma hora." },
+        { term: "Según necesidad / Si hay dolor o fiebre (SOS)", desc: "Administrar únicamente en caso de presentarse el síntoma indicado por el médico." },
+        { term: "Antes de las comidas / En ayunas (a.c.)", desc: "Administrar aproximadamente 30 minutos antes de ingerir alimentos." },
+        { term: "Después de las comidas (p.c.)", desc: "Administrar junto con los alimentos o inmediatamente después de comer para evitar irritación gástrica." },
+        { term: "Dosis única (DU)", desc: "Se administra una sola vez en todo el esquema de tratamiento." },
+        { term: "Tableta / Comprimido (tab.)", desc: "Forma farmacéutica sólida obtenida por compresión de polvos medicamentosos." },
+        { term: "Cápsula (cáps.)", desc: "Cubierta soluble de gelatina que contiene polvo, gránulos o líquido en su interior." },
+        { term: "Ampolla (amp.)", desc: "Envase hermético de vidrio o plástico con líquido estéril inyectable o bebible." },
+        { term: "Suspensión (susp.)", desc: "Preparado líquido con partículas sólidas dispersas; requiere agitarse bien antes de cada toma." },
+        { term: "Jarabe (jbe.)", desc: "Solución líquida oral con alta concentración de azúcar o edulcorante." },
+        { term: "Gotas (gts.)", desc: "Forma líquida dosificada mediante gotero calibrado." },
+        { term: "Miligramos (mg)", desc: "Unidad de peso que indica la cantidad de principio activo por unidad o dosis." },
+        { term: "Mililitros (mL)", desc: "Unidad de volumen equivalente a un centímetro cúbico (cc) usada para medir líquidos." },
+        { term: "Cantidad suficiente para (c.s.p.)", desc: "Indica el volumen o peso total de vehículo o excipiente con el que se completa una fórmula." }
+      ];
+
+      const openGlossaryBtn = document.getElementById("openGlossaryBtn");
+      const closeGlossaryBtn = document.getElementById("closeGlossaryBtn");
+      const glossaryModal = document.getElementById("glossaryModal");
+      const glossaryList = document.getElementById("glossaryList");
+      const glossarySearch = document.getElementById("glossarySearchInput");
+
+      function renderGlossary(filterText) {
+        if (!glossaryList) return;
+        const q = (filterText || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
+        const items = GLOSSARY_DATA.filter(g => {
+          const hay = (g.term + " " + g.desc).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+          return !q || hay.includes(q);
+        });
+        if (items.length === 0) {
+          glossaryList.innerHTML = `<p style="text-align:center; color:var(--text-muted); padding:20px;">No se encontraron siglas que coincidan con "${filterText}".</p>`;
+          return;
+        }
+        glossaryList.innerHTML = items.map(g => `
+          <div class="glossary-item">
+            <h4>${g.term}</h4>
+            <p>${g.desc}</p>
+          </div>
+        `).join("");
+      }
+
+      if (openGlossaryBtn && glossaryModal) {
+        openGlossaryBtn.addEventListener("click", () => {
+          if (drawer) drawer.classList.remove("open");
+          if (menuBtn) menuBtn.setAttribute("aria-expanded", "false");
+          glossaryModal.classList.add("open");
+          renderGlossary("");
+          if (glossarySearch) {
+            glossarySearch.value = "";
+            setTimeout(() => glossarySearch.focus(), 60);
+          }
+        });
+      }
+
+      if (closeGlossaryBtn && glossaryModal) {
+        closeGlossaryBtn.addEventListener("click", () => glossaryModal.classList.remove("open"));
+        glossaryModal.addEventListener("click", (e) => {
+          if (e.target === glossaryModal) glossaryModal.classList.remove("open");
+        });
+      }
+
+      if (glossarySearch) {
+        glossarySearch.addEventListener("input", () => renderGlossary(glossarySearch.value));
+      }
+
+      // 5. Registro de Service Worker para soporte sin conexión (GitHub Pages)
+      const offlineStatusText = document.getElementById("offlineStatusText");
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").then(() => {
+            if (offlineStatusText) offlineStatusText.textContent = "Activo offline";
+          }).catch(() => {
+            if (offlineStatusText) offlineStatusText.textContent = "Disponible en web";
+          });
+        });
+      }
+    })();
+  </script>
 </body>
 </html>

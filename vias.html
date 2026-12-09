@@ -3,32 +3,81 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vías de Administración | FarmaGuía</title>
+  <meta name="theme-color" content="#0f4c81" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230f4c81'/%3E%3Cstop offset='100%25' stop-color='%230d9488'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M27 16h10v11h11v10H37v11H27V37H16V27h11z' fill='%23fff'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    (function() {
+      try {
+        var savedTheme = localStorage.getItem('farmaguia_theme');
+        if (savedTheme === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+        var savedScale = localStorage.getItem('farmaguia_font_scale');
+        if (savedScale) {
+          document.documentElement.style.fontSize = savedScale + '%';
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <title>Vías de Administración | FarmaGuía</title>
   <style>
     :root {
       --bg: #f4f7fb;
       --surface: #ffffff;
       --surface-soft: #f8fafc;
+      --navbar-bg: rgba(255, 255, 255, 0.96);
       --primary: #0f4c81;
       --primary-dark: #093358;
       --primary-light: #e6f0fa;
+      --btn-primary-bg: #0f4c81;
       --accent: #0d9488;
       --accent-light: #e6f7f5;
+      --heading: #0f172a;
       --text: #1e293b;
       --text-muted: #64748b;
       --border: #e2e8f0;
+      --border-strong: #cbd5e1;
       --danger: #dc2626;
       --danger-bg: #fef2f2;
       --warning: #d97706;
       --warning-bg: #fffbeb;
+      --warn-text: #78350f;
       --success: #059669;
       --success-bg: #ecfdf5;
       --shadow-sm: 0 2px 8px rgba(15, 76, 129, 0.06);
       --shadow-md: 0 10px 28px rgba(15, 76, 129, 0.09);
       --radius: 16px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1220;
+      --surface: #131c2e;
+      --surface-soft: #1a253b;
+      --navbar-bg: rgba(19, 28, 46, 0.96);
+      --primary: #38bdf8;
+      --primary-dark: #0c2d4d;
+      --primary-light: rgba(56, 189, 248, 0.14);
+      --btn-primary-bg: #0284c7;
+      --accent: #2dd4bf;
+      --accent-light: rgba(45, 212, 191, 0.14);
+      --heading: #f1f5f9;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --border: #263349;
+      --border-strong: #334460;
+      --danger: #f87171;
+      --danger-bg: rgba(220, 38, 38, 0.16);
+      --warning: #fbbf24;
+      --warning-bg: rgba(217, 119, 6, 0.16);
+      --warn-text: #fde68a;
+      --success: #34d399;
+      --success-bg: rgba(5, 150, 105, 0.16);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.38);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -41,22 +90,23 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      transition: background-color 0.22s ease, color 0.22s ease;
     }
 
     h1, h2, h3, h4 {
       font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
-      color: #0f172a;
+      color: var(--heading);
       line-height: 1.25;
     }
 
     /* Barra de navegación */
     .navbar {
-      background: rgba(255, 255, 255, 0.96);
+      background: var(--navbar-bg);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
-      z-index: 100;
+      z-index: 120;
     }
 
     .nav-inner {
@@ -66,8 +116,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
-      flex-wrap: wrap;
+      gap: 12px;
+      position: relative;
     }
 
     .brand {
@@ -79,13 +129,14 @@
       font-family: 'Plus Jakarta Sans', sans-serif;
       font-weight: 800;
       font-size: 1.12rem;
+      flex-shrink: 0;
     }
 
     .brand-icon {
       width: 36px;
       height: 36px;
       border-radius: 10px;
-      background: linear-gradient(135deg, var(--primary), var(--accent));
+      background: linear-gradient(135deg, #0f4c81, #0d9488);
       color: #fff;
       display: flex;
       align-items: center;
@@ -98,16 +149,16 @@
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       flex-wrap: wrap;
     }
 
     .nav-links a {
       text-decoration: none;
       color: var(--text-muted);
-      font-size: 0.87rem;
+      font-size: 0.86rem;
       font-weight: 600;
-      padding: 7px 11px;
+      padding: 7px 10px;
       border-radius: 9px;
       transition: all 0.2s ease;
     }
@@ -119,7 +170,278 @@
 
     .nav-links a.active {
       color: #fff;
-      background: var(--primary);
+      background: var(--btn-primary-bg);
+    }
+
+    /* Botón Menú desplegable (☰) */
+    .menu-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--heading);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .menu-toggle-btn:hover,
+    .menu-toggle-btn[aria-expanded="true"] {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .hamburger-symbol {
+      font-size: 1.15rem;
+      line-height: 1;
+      font-weight: 700;
+    }
+
+    .dropdown-drawer {
+      display: none;
+      position: absolute;
+      right: 20px;
+      top: calc(100% + 8px);
+      width: min(350px, calc(100vw - 32px));
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 16px;
+      box-shadow: var(--shadow-md);
+      padding: 16px;
+      z-index: 200;
+      flex-direction: column;
+      gap: 14px;
+      animation: fadeSlide 0.18s ease;
+    }
+
+    .dropdown-drawer.open {
+      display: flex;
+    }
+
+    .drawer-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .drawer-section + .drawer-section {
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .drawer-title {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .drawer-nav-grid {
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .drawer-nav-grid a {
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 9px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      transition: all 0.18s;
+    }
+
+    .drawer-nav-grid a:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .drawer-nav-grid a.active {
+      background: var(--btn-primary-bg);
+      border-color: var(--btn-primary-bg);
+      color: #fff;
+    }
+
+    .drawer-action-btn {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--heading);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.18s;
+    }
+
+    .drawer-action-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .font-scale-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .font-btn {
+      padding: 8px 6px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .font-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .font-btn.active {
+      background: var(--btn-primary-bg);
+      border-color: var(--btn-primary-bg);
+      color: #fff;
+    }
+
+    .offline-pill {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Modal Glosario de Siglas */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 17, 34, 0.65);
+      backdrop-filter: blur(4px);
+      z-index: 300;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 680px;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      animation: fadeSlide 0.2s ease;
+    }
+
+    .modal-header {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-close-btn {
+      padding: 6px 12px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .modal-close-btn:hover {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .modal-search-bar {
+      padding: 12px 20px;
+      background: var(--surface-soft);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-search-input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .modal-search-input:focus {
+      border-color: var(--primary);
+    }
+
+    .modal-body {
+      padding: 16px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .glossary-item {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+
+    .glossary-item h4 {
+      font-size: 0.96rem;
+      color: var(--primary);
+      margin-bottom: 2px;
+    }
+
+    .glossary-item p {
+      font-size: 0.87rem;
+      color: var(--text);
     }
 
     /* Contenedor */
@@ -133,7 +455,7 @@
 
     /* Cabecera */
     .page-header {
-      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 55%, var(--accent) 100%);
+      background: linear-gradient(135deg, #093358 0%, #0f4c81 55%, #0d9488 100%);
       color: #fff;
       border-radius: 20px;
       padding: 30px 28px;
@@ -174,7 +496,7 @@
     /* Filtro de selección inicial */
     .selector-panel {
       background: var(--surface);
-      border: 1.5px solid #cbd5e1;
+      border: 1.5px solid var(--border-strong);
       border-radius: var(--radius);
       padding: 18px 20px;
       box-shadow: var(--shadow-sm);
@@ -193,7 +515,7 @@
     .selector-label {
       font-size: 0.94rem;
       font-weight: 700;
-      color: var(--primary-dark);
+      color: var(--primary);
     }
 
     .selector-hint {
@@ -210,10 +532,10 @@
 
     .select-box {
       flex: 1;
-      min-width: 240px;
+      min-width: 220px;
       padding: 11px 14px;
       border-radius: 11px;
-      border: 1.5px solid var(--border);
+      border: 1.5px solid var(--border-strong);
       background: var(--surface-soft);
       font-family: inherit;
       font-size: 0.95rem;
@@ -226,21 +548,26 @@
 
     .select-box:focus {
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.12);
-      background: #fff;
+      box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.14);
+      background: var(--surface);
     }
 
     .btn-soft {
       padding: 10px 15px;
       border-radius: 10px;
-      border: 1.5px solid var(--border);
-      background: #fff;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
       color: var(--text);
       font-family: inherit;
       font-size: 0.86rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.2s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
 
     .btn-soft:hover {
@@ -253,13 +580,18 @@
       padding: 10px 16px;
       border-radius: 10px;
       border: none;
-      background: var(--primary);
+      background: var(--btn-primary-bg);
       color: #fff;
       font-family: inherit;
       font-size: 0.86rem;
       font-weight: 600;
       cursor: pointer;
       transition: opacity 0.2s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
 
     .btn-primary-sm:hover { opacity: 0.92; }
@@ -311,7 +643,7 @@
 
     .acc-title-wrap h3 {
       font-size: 1.06rem;
-      color: #0f172a;
+      color: var(--heading);
     }
 
     .acc-toggle-pill {
@@ -326,7 +658,7 @@
     }
 
     .acc-card.is-open .acc-toggle-pill {
-      background: var(--primary);
+      background: var(--btn-primary-bg);
       color: #fff;
     }
 
@@ -365,29 +697,68 @@
     .badge-green { background: var(--success-bg); color: var(--success); }
 
     .info-row { font-size: 0.93rem; color: var(--text); }
-    .info-row strong { color: #0f172a; }
+    .info-row strong { color: var(--heading); }
 
     .alert-tip {
       margin-top: 4px;
-      background: #f8fafc;
+      background: var(--surface-soft);
       border-left: 3.5px solid var(--accent);
       padding: 10px 12px;
       border-radius: 8px;
       font-size: 0.88rem;
-      color: #334155;
+      color: var(--text);
     }
 
     .alert-tip.warn {
-      background: #fffbeb;
+      background: var(--warning-bg);
       border-left-color: var(--warning);
-      color: #78350f;
+      color: var(--warn-text);
+    }
+
+    .cross-links-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .cross-link-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.81rem;
+      font-weight: 700;
+      text-decoration: none;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid transparent;
+      transition: all 0.18s;
+    }
+
+    .cross-link-pill:hover {
+      border-color: var(--primary);
+      background: var(--surface);
+    }
+
+    .cross-link-pill.teal {
+      background: var(--accent-light);
+      color: var(--accent);
+    }
+
+    .cross-link-pill.teal:hover {
+      border-color: var(--accent);
+      background: var(--surface);
     }
 
     /* Cuadro Comparador al final */
     .compare-section {
       margin-top: 32px;
       background: var(--surface);
-      border: 1.5px solid #cbd5e1;
+      border: 1.5px solid var(--border-strong);
       border-radius: var(--radius);
       padding: 24px;
       box-shadow: var(--shadow-sm);
@@ -434,14 +805,14 @@
     }
 
     table.cmp-table th {
-      background: var(--primary);
+      background: #0f4c81;
       color: #fff;
       padding: 12px 14px;
       font-weight: 700;
     }
 
     table.cmp-table th:first-child {
-      background: var(--primary-dark);
+      background: #093358;
       width: 22%;
     }
 
@@ -464,6 +835,11 @@
       font-size: 0.85rem;
     }
 
+    @media (max-width: 860px) {
+      .nav-links { display: none; }
+      .drawer-nav-grid { display: grid; }
+    }
+
     @media (max-width: 720px) {
       .compare-selectors { grid-template-columns: 1fr; }
       .vs-badge { width: fit-content; margin: 0 auto; }
@@ -479,7 +855,7 @@
         <span class="brand-icon">+</span>
         <span>FarmaGuía</span>
       </a>
-      <nav class="nav-links">
+      <nav class="nav-links" aria-label="Navegación principal">
         <a href="index.html" class="">Inicio</a>
         <a href="buscador.html" class="">Buscador</a>
         <a href="familias.html" class="">Familias</a>
@@ -488,6 +864,51 @@
         <a href="vias.html" class="active">Vías</a>
         <a href="vencimiento.html" class="">Vencimiento</a>
       </nav>
+      <button type="button" class="menu-toggle-btn" id="menuToggleBtn" aria-expanded="false" aria-controls="navDropdownDrawer" title="Abrir menú de opciones">
+        <span class="hamburger-symbol" aria-hidden="true">&#9776;</span>
+        <span>Menú</span>
+      </button>
+
+      <div class="dropdown-drawer" id="navDropdownDrawer" role="region" aria-label="Opciones de FarmaGuía">
+        <div class="drawer-section" id="drawerModulesSection">
+          <span class="drawer-title">Módulos de estudio</span>
+          <div class="drawer-nav-grid">
+          <a href="index.html" class="">Inicio</a>
+          <a href="buscador.html" class="">Buscador</a>
+          <a href="familias.html" class="">Familias</a>
+          <a href="establecimientos.html" class="">Establecimientos</a>
+          <a href="formas.html" class="">Formas</a>
+          <a href="vias.html" class="active">Vías</a>
+          <a href="vencimiento.html" class="">Vencimiento</a>
+          </div>
+        </div>
+
+        <div class="drawer-section">
+          <span class="drawer-title">Apariencia y lectura</span>
+          <button type="button" class="drawer-action-btn" id="themeToggleBtn">
+            <span id="themeToggleLabel">Tema oscuro</span>
+            <span id="themeToggleBadge" style="font-size:0.78rem; color:var(--primary); font-weight:800;">Activar</span>
+          </button>
+          <div class="font-scale-group" role="group" aria-label="Tamaño de letra">
+            <button type="button" class="font-btn" data-scale="90">A−</button>
+            <button type="button" class="font-btn" data-scale="100">A</button>
+            <button type="button" class="font-btn" data-scale="112">A+</button>
+          </div>
+        </div>
+
+        <div class="drawer-section">
+          <span class="drawer-title">Herramienta rápida</span>
+          <button type="button" class="drawer-action-btn" id="openGlossaryBtn">
+            <span>Glosario de siglas de récipes</span>
+            <span style="font-size:0.82rem; color:var(--accent); font-weight:800;">Abrir →</span>
+          </button>
+        </div>
+
+        <div class="offline-pill">
+          <span>Modo sin conexión (PWA)</span>
+          <strong id="offlineStatusText" style="color:var(--success);">Listo</strong>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -516,7 +937,7 @@
             <option value="inhalatoria">Grupo: Respirada (Inhalatoria)</option>
           </optgroup>
           <optgroup label="Vías Individuales (10)">
-            <option value="via-oral">1. Vía Oral (Tragada)</option>
+<option value="via-oral">1. Vía Oral (Tragada)</option>
 <option value="via-sublingual">2. Vía Sublingual (Debajo de la lengua)</option>
 <option value="via-rectal">3. Vía Rectal (Supositorios)</option>
 <option value="via-iv">4. Vía Intravenosa (En la vena)</option>
@@ -535,7 +956,6 @@
     </section>
 
     <div class="accordion-grid">
-      
       <article class="acc-card" data-id="via-oral" data-cat="enteral">
         <button type="button" class="acc-header">
           <div class="acc-title-wrap">
@@ -551,9 +971,12 @@
           <p class="info-row"><strong>Metabolismo de primer paso hepático:</strong> Sí, pasa primero por el hígado antes de repartirse por el cuerpo</p>
           <p class="info-row"><strong>Ventajas terapéuticas:</strong> Es la más cómoda, segura, económica y fácil de tomar en casa.</p>
           <div class="alert-tip"><strong>Consideraciones de administración:</strong> Tragar las pastillas con un vaso lleno de agua estando sentado o de pie.</div>
+          <div class="cross-links-row">
+            <a href="formas.html#frm-tabletas" class="cross-link-pill">Ver Tabletas y Comprimidos →</a>
+            <a href="formas.html#frm-jarabes" class="cross-link-pill">Ver Soluciones y Jarabes →</a>
+          </div>
         </div>
       </article>
-    
       <article class="acc-card" data-id="via-sublingual" data-cat="enteral">
         <button type="button" class="acc-header">
           <div class="acc-title-wrap">
@@ -569,9 +992,11 @@
           <p class="info-row"><strong>Metabolismo de primer paso hepático:</strong> No, entra directo a la sangre sin pasar antes por el estómago ni el hígado</p>
           <p class="info-row"><strong>Ventajas terapéuticas:</strong> Actúa en pocos minutos; muy útil cuando se necesita alivio urgente.</p>
           <div class="alert-tip warn"><strong>Consideraciones de administración:</strong> Dejar que la pastilla se disuelva sola debajo de la lengua sin tragarla ni masticarla.</div>
+          <div class="cross-links-row">
+            <a href="formas.html#frm-tabletas" class="cross-link-pill">Ver Tabletas Sublinguales →</a>
+          </div>
         </div>
       </article>
-    
       <article class="acc-card" data-id="via-rectal" data-cat="enteral">
         <button type="button" class="acc-header">
           <div class="acc-title-wrap">
@@ -587,9 +1012,11 @@
           <p class="info-row"><strong>Metabolismo de primer paso hepático:</strong> Solo una parte pasa por el hígado</p>
           <p class="info-row"><strong>Ventajas terapéuticas:</strong> Muy útil en bebés, niños pequeños o personas que no paran de vomitar.</p>
           <div class="alert-tip"><strong>Consideraciones de administración:</strong> Quitar siempre el envoltorio plástico antes de colocar el supositorio.</div>
+          <div class="cross-links-row">
+            <a href="formas.html#frm-supositorios" class="cross-link-pill">Ver Supositorios y Óvulos →</a>
+          </div>
         </div>
       </article>
-    
       <article class="acc-card" data-id="via-iv" data-cat="parenteral">
         <button type="button" class="acc-header">
           <div class="acc-title-wrap">
@@ -605,9 +1032,11 @@
           <p class="info-row"><strong>Metabolismo de primer paso hepático:</strong> No</p>
           <p class="info-row"><strong>Ventajas terapéuticas:</strong> Es la vía más rápida de todas; indispensable en emergencias y hospitales.</p>
           <div class="alert-tip warn"><strong>Consideraciones de administración:</strong> Debe aplicarla siempre personal de salud capacitado.</div>
+          <div class="cross-links-row">
+            <a href="formas.html#frm-inyectables" class="cross-link-pill">Ver Inyectables (Ampollas) →</a>
+          </div>
         </div>
       </article>
-    
       <article class="acc-card" data-id="via-im" data-cat="parenteral">
         <button type="button" class="acc-header">
           <div class="acc-title-wrap">
@@ -623,9 +1052,11 @@
           <p class="info-row"><strong>Metabolismo de primer paso hepático:</strong> No</p>
           <p class="info-row"><strong>Ventajas terapéuticas:</strong> Actúa más rápido que una pastilla y permite aplicar inyecciones de efecto prolongado.</p>
           <div class="alert-tip"><strong>Consideraciones de administración:</strong> Debe ser aplicada por alguien que conozca el punto exacto para no lastimar nervios.</div>
+          <div class="cross-links-row">
+            <a href="formas.html#frm-inyectables" class="cross-link-pill">Ver Inyectables (Ampollas) →</a>
+          </div>
         </div>
       </article>
-    
       <article class="acc-card" data-id="via-sc" data-cat="parenteral">
         <button type="button" class="acc-header">
           <div class="acc-title-wrap">
@@ -641,9 +1072,11 @@
           <p class="info-row"><strong>Metabolismo de primer paso hepático:</strong> No</p>
           <p class="info-row"><strong>Ventajas terapéuticas:</strong> Absorción lenta y pareja; es la vía usada para la insulina y varias vacunas.</p>
           <div class="alert-tip"><strong>Consideraciones de administración:</strong> Cambiar el punto donde se pincha cada día para no endurecer la piel.</div>
+          <div class="cross-links-row">
+            <a href="formas.html#frm-inyectables" class="cross-link-pill">Ver Inyectables Estériles →</a>
+          </div>
         </div>
       </article>
-    
       <article class="acc-card" data-id="via-id" data-cat="parenteral">
         <button type="button" class="acc-header">
           <div class="acc-title-wrap">
@@ -659,9 +1092,11 @@
           <p class="info-row"><strong>Metabolismo de primer paso hepático:</strong> No</p>
           <p class="info-row"><strong>Ventajas terapéuticas:</strong> Se usa para pruebas de alergia, prueba de tuberculina y vacuna BCG.</p>
           <div class="alert-tip"><strong>Consideraciones de administración:</strong> No sobar ni apretar la ronchita después de aplicada.</div>
+          <div class="cross-links-row">
+            <a href="formas.html#frm-inyectables" class="cross-link-pill">Ver Inyectables Estériles →</a>
+          </div>
         </div>
       </article>
-    
       <article class="acc-card" data-id="via-cutanea" data-cat="topica">
         <button type="button" class="acc-header">
           <div class="acc-title-wrap">
@@ -677,9 +1112,13 @@
           <p class="info-row"><strong>Metabolismo de primer paso hepático:</strong> No</p>
           <p class="info-row"><strong>Ventajas terapéuticas:</strong> Trata directamente irritaciones, golpes u hongos en la piel sin afectar el estómago.</p>
           <div class="alert-tip"><strong>Consideraciones de administración:</strong> Si la piel está muy lastimada o quemada, absorbe más cantidad de medicamento.</div>
+          <div class="cross-links-row">
+            <a href="formas.html#frm-cremas" class="cross-link-pill">Ver Cremas →</a>
+            <a href="formas.html#frm-pomadas" class="cross-link-pill">Ver Pomadas →</a>
+            <a href="formas.html#frm-parches" class="cross-link-pill">Ver Parches →</a>
+          </div>
         </div>
       </article>
-    
       <article class="acc-card" data-id="via-mucosas" data-cat="topica">
         <button type="button" class="acc-header">
           <div class="acc-title-wrap">
@@ -695,9 +1134,11 @@
           <p class="info-row"><strong>Metabolismo de primer paso hepático:</strong> No</p>
           <p class="info-row"><strong>Ventajas terapéuticas:</strong> Alivia rápido molestias en ojos, oídos o nariz con muy poca cantidad de remedio.</p>
           <div class="alert-tip warn"><strong>Consideraciones de administración:</strong> No tocar el ojo ni la piel con la punta del gotero para no contaminar el frasco.</div>
+          <div class="cross-links-row">
+            <a href="formas.html#frm-inyectables" class="cross-link-pill">Ver Colirios y Gotas Estériles →</a>
+          </div>
         </div>
       </article>
-    
       <article class="acc-card" data-id="via-inhalatoria" data-cat="inhalatoria">
         <button type="button" class="acc-header">
           <div class="acc-title-wrap">
@@ -713,9 +1154,12 @@
           <p class="info-row"><strong>Metabolismo de primer paso hepático:</strong> Mínimo</p>
           <p class="info-row"><strong>Ventajas terapéuticas:</strong> Abre los bronquios casi al instante en casos de asma o dificultad para respirar.</p>
           <div class="alert-tip"><strong>Consideraciones de administración:</strong> Si usas dos inhaladores, aplica primero el que abre los bronquios y espera 5 minutos para el segundo.</div>
+          <div class="cross-links-row">
+            <a href="formas.html#frm-aerosoles" class="cross-link-pill">Ver Inhaladores y Aerosoles →</a>
+          </div>
         </div>
       </article>
-    
+
     </div>
 
     <section class="compare-section">
@@ -729,7 +1173,7 @@
       <div class="compare-selectors">
         <select id="cmpSelectA" class="select-box">
           <option value="">-- Selecciona Vía A --</option>
-          <option value="via-oral">1. Vía Oral (Tragada)</option>
+<option value="via-oral">1. Vía Oral (Tragada)</option>
 <option value="via-sublingual">2. Vía Sublingual (Debajo de la lengua)</option>
 <option value="via-rectal">3. Vía Rectal (Supositorios)</option>
 <option value="via-iv">4. Vía Intravenosa (En la vena)</option>
@@ -743,7 +1187,7 @@
         <span class="vs-badge">VS</span>
         <select id="cmpSelectB" class="select-box">
           <option value="">-- Selecciona Vía B --</option>
-          <option value="via-oral">1. Vía Oral (Tragada)</option>
+<option value="via-oral">1. Vía Oral (Tragada)</option>
 <option value="via-sublingual">2. Vía Sublingual (Debajo de la lengua)</option>
 <option value="via-rectal">3. Vía Rectal (Supositorios)</option>
 <option value="via-iv">4. Vía Intravenosa (En la vena)</option>
@@ -760,7 +1204,7 @@
   </main>
 
   <script>
-    const VIAS_DB = [{"id": "via-oral", "cat": "enteral", "badge": "Vía Digestiva", "badgeClass": "badge-blue", "nombre": "1. Vía Oral (Tragada)", "sitio": "Se traga por la boca y se absorbe principalmente en el intestino.", "biodisp": "Depende de si se toma con comida o en ayunas", "inicio": "30 a 90 minutos", "primerPaso": "Sí, pasa primero por el hígado antes de repartirse por el cuerpo", "ventajas": "Es la más cómoda, segura, económica y fácil de tomar en casa.", "cuidados": "Tragar las pastillas con un vaso lleno de agua estando sentado o de pie.", "warn": false}, {"id": "via-sublingual", "cat": "enteral", "badge": "Vía Rápida en Boca", "badgeClass": "badge-blue", "nombre": "2. Vía Sublingual (Debajo de la lengua)", "sitio": "Debajo de la lengua, donde hay muchos vasos sanguíneos que absorben el remedio directo.", "biodisp": "Muy alta y rápida", "inicio": "1 a 5 minutos", "primerPaso": "No, entra directo a la sangre sin pasar antes por el estómago ni el hígado", "ventajas": "Actúa en pocos minutos; muy útil cuando se necesita alivio urgente.", "cuidados": "Dejar que la pastilla se disuelva sola debajo de la lengua sin tragarla ni masticarla.", "warn": true}, {"id": "via-rectal", "cat": "enteral", "badge": "Vía Digestiva Inferior", "badgeClass": "badge-blue", "nombre": "3. Vía Rectal (Supositorios)", "sitio": "Se coloca en el recto (parte final del intestino).", "biodisp": "Variable", "inicio": "15 a 30 minutos", "primerPaso": "Solo una parte pasa por el hígado", "ventajas": "Muy útil en bebés, niños pequeños o personas que no paran de vomitar.", "cuidados": "Quitar siempre el envoltorio plástico antes de colocar el supositorio.", "warn": false}, {"id": "via-iv", "cat": "parenteral", "badge": "Vía Inyectada", "badgeClass": "badge-red", "nombre": "4. Vía Intravenosa (En la vena)", "sitio": "Se aplica directamente dentro de una vena (inyección o suero).", "biodisp": "100% (entra completa a la sangre)", "inicio": "Segundos (efecto inmediato)", "primerPaso": "No", "ventajas": "Es la vía más rápida de todas; indispensable en emergencias y hospitales.", "cuidados": "Debe aplicarla siempre personal de salud capacitado.", "warn": true}, {"id": "via-im", "cat": "parenteral", "badge": "Vía Inyectada", "badgeClass": "badge-red", "nombre": "5. Vía Intramuscular (En el músculo)", "sitio": "Se inyecta profundo en el músculo (generalmente en el glúteo o el brazo).", "biodisp": "Muy alta (75% a 100%)", "inicio": "10 a 30 minutos", "primerPaso": "No", "ventajas": "Actúa más rápido que una pastilla y permite aplicar inyecciones de efecto prolongado.", "cuidados": "Debe ser aplicada por alguien que conozca el punto exacto para no lastimar nervios.", "warn": false}, {"id": "via-sc", "cat": "parenteral", "badge": "Vía Inyectada Suave", "badgeClass": "badge-red", "nombre": "6. Vía Subcutánea (Debajo de la piel)", "sitio": "Con aguja muy cortita en la capa de grasa debajo de la piel (abdomen, muslo o brazo).", "biodisp": "Alta (75% a 100%)", "inicio": "15 a 45 minutos", "primerPaso": "No", "ventajas": "Absorción lenta y pareja; es la vía usada para la insulina y varias vacunas.", "cuidados": "Cambiar el punto donde se pincha cada día para no endurecer la piel.", "warn": false}, {"id": "via-id", "cat": "parenteral", "badge": "Vía Inyectada Superficial", "badgeClass": "badge-red", "nombre": "7. Vía Intradérmica (En la capa externa de la piel)", "sitio": "Muy superficialmente en la piel del antebrazo, formando una pequeña ronchita.", "biodisp": "Local (se queda en ese punto)", "inicio": "Lenta (se revisa a las 48–72 horas)", "primerPaso": "No", "ventajas": "Se usa para pruebas de alergia, prueba de tuberculina y vacuna BCG.", "cuidados": "No sobar ni apretar la ronchita después de aplicada.", "warn": false}, {"id": "via-cutanea", "cat": "topica", "badge": "Sobre la Piel", "badgeClass": "badge-teal", "nombre": "8. Vía Cutánea y Transdérmica (Cremas y Parches)", "sitio": "Se aplica directo sobre la piel.", "biodisp": "Actúa en la zona aplicada (o pasa lento en parches)", "inicio": "Cremas: 15–30 min | Parches: varias horas", "primerPaso": "No", "ventajas": "Trata directamente irritaciones, golpes u hongos en la piel sin afectar el estómago.", "cuidados": "Si la piel está muy lastimada o quemada, absorbe más cantidad de medicamento.", "warn": false}, {"id": "via-mucosas", "cat": "topica", "badge": "Ojos, Oídos y Nariz", "badgeClass": "badge-teal", "nombre": "9. Vía Oftálmica (Ojos), Ótica (Oídos) y Nasal (Nariz)", "sitio": "Directamente en el ojo, el conducto del oído o las fosas nasales.", "biodisp": "Acción local en la zona", "inicio": "5 a 15 minutos", "primerPaso": "No", "ventajas": "Alivia rápido molestias en ojos, oídos o nariz con muy poca cantidad de remedio.", "cuidados": "No tocar el ojo ni la piel con la punta del gotero para no contaminar el frasco.", "warn": true}, {"id": "via-inhalatoria", "cat": "inhalatoria", "badge": "Vía Respiratoria", "badgeClass": "badge-green", "nombre": "10. Vía Inhalatoria (Respirada)", "sitio": "Entra por la boca o nariz directo hacia los bronquios y pulmones.", "biodisp": "Alta en los pulmones", "inicio": "1 a 5 minutos", "primerPaso": "Mínimo", "ventajas": "Abre los bronquios casi al instante en casos de asma o dificultad para respirar.", "cuidados": "Si usas dos inhaladores, aplica primero el que abre los bronquios y espera 5 minutos para el segundo.", "warn": false}];
+    const VIAS_DB = [{"id": "via-oral", "cat": "enteral", "badge": "Vía Digestiva", "badgeClass": "badge-blue", "nombre": "1. Vía Oral (Tragada)", "sitio": "Se traga por la boca y se absorbe principalmente en el intestino.", "biodisp": "Depende de si se toma con comida o en ayunas", "inicio": "30 a 90 minutos", "primerPaso": "Sí, pasa primero por el hígado antes de repartirse por el cuerpo", "ventajas": "Es la más cómoda, segura, económica y fácil de tomar en casa.", "cuidados": "Tragar las pastillas con un vaso lleno de agua estando sentado o de pie.", "warn": false, "formas": [["formas.html#frm-tabletas", "Tabletas y Comprimidos"], ["formas.html#frm-jarabes", "Soluciones y Jarabes"]]}, {"id": "via-sublingual", "cat": "enteral", "badge": "Vía Rápida en Boca", "badgeClass": "badge-blue", "nombre": "2. Vía Sublingual (Debajo de la lengua)", "sitio": "Debajo de la lengua, donde hay muchos vasos sanguíneos que absorben el remedio directo.", "biodisp": "Muy alta y rápida", "inicio": "1 a 5 minutos", "primerPaso": "No, entra directo a la sangre sin pasar antes por el estómago ni el hígado", "ventajas": "Actúa en pocos minutos; muy útil cuando se necesita alivio urgente.", "cuidados": "Dejar que la pastilla se disuelva sola debajo de la lengua sin tragarla ni masticarla.", "warn": true, "formas": [["formas.html#frm-tabletas", "Tabletas Sublinguales"]]}, {"id": "via-rectal", "cat": "enteral", "badge": "Vía Digestiva Inferior", "badgeClass": "badge-blue", "nombre": "3. Vía Rectal (Supositorios)", "sitio": "Se coloca en el recto (parte final del intestino).", "biodisp": "Variable", "inicio": "15 a 30 minutos", "primerPaso": "Solo una parte pasa por el hígado", "ventajas": "Muy útil en bebés, niños pequeños o personas que no paran de vomitar.", "cuidados": "Quitar siempre el envoltorio plástico antes de colocar el supositorio.", "warn": false, "formas": [["formas.html#frm-supositorios", "Supositorios y Óvulos"]]}, {"id": "via-iv", "cat": "parenteral", "badge": "Vía Inyectada", "badgeClass": "badge-red", "nombre": "4. Vía Intravenosa (En la vena)", "sitio": "Se aplica directamente dentro de una vena (inyección o suero).", "biodisp": "100% (entra completa a la sangre)", "inicio": "Segundos (efecto inmediato)", "primerPaso": "No", "ventajas": "Es la vía más rápida de todas; indispensable en emergencias y hospitales.", "cuidados": "Debe aplicarla siempre personal de salud capacitado.", "warn": true, "formas": [["formas.html#frm-inyectables", "Inyectables (Ampollas)"]]}, {"id": "via-im", "cat": "parenteral", "badge": "Vía Inyectada", "badgeClass": "badge-red", "nombre": "5. Vía Intramuscular (En el músculo)", "sitio": "Se inyecta profundo en el músculo (generalmente en el glúteo o el brazo).", "biodisp": "Muy alta (75% a 100%)", "inicio": "10 a 30 minutos", "primerPaso": "No", "ventajas": "Actúa más rápido que una pastilla y permite aplicar inyecciones de efecto prolongado.", "cuidados": "Debe ser aplicada por alguien que conozca el punto exacto para no lastimar nervios.", "warn": false, "formas": [["formas.html#frm-inyectables", "Inyectables (Ampollas)"]]}, {"id": "via-sc", "cat": "parenteral", "badge": "Vía Inyectada Suave", "badgeClass": "badge-red", "nombre": "6. Vía Subcutánea (Debajo de la piel)", "sitio": "Con aguja muy cortita en la capa de grasa debajo de la piel (abdomen, muslo o brazo).", "biodisp": "Alta (75% a 100%)", "inicio": "15 a 45 minutos", "primerPaso": "No", "ventajas": "Absorción lenta y pareja; es la vía usada para la insulina y varias vacunas.", "cuidados": "Cambiar el punto donde se pincha cada día para no endurecer la piel.", "warn": false, "formas": [["formas.html#frm-inyectables", "Inyectables Estériles"]]}, {"id": "via-id", "cat": "parenteral", "badge": "Vía Inyectada Superficial", "badgeClass": "badge-red", "nombre": "7. Vía Intradérmica (En la capa externa de la piel)", "sitio": "Muy superficialmente en la piel del antebrazo, formando una pequeña ronchita.", "biodisp": "Local (se queda en ese punto)", "inicio": "Lenta (se revisa a las 48–72 horas)", "primerPaso": "No", "ventajas": "Se usa para pruebas de alergia, prueba de tuberculina y vacuna BCG.", "cuidados": "No sobar ni apretar la ronchita después de aplicada.", "warn": false, "formas": [["formas.html#frm-inyectables", "Inyectables Estériles"]]}, {"id": "via-cutanea", "cat": "topica", "badge": "Sobre la Piel", "badgeClass": "badge-teal", "nombre": "8. Vía Cutánea y Transdérmica (Cremas y Parches)", "sitio": "Se aplica directo sobre la piel.", "biodisp": "Actúa en la zona aplicada (o pasa lento en parches)", "inicio": "Cremas: 15–30 min | Parches: varias horas", "primerPaso": "No", "ventajas": "Trata directamente irritaciones, golpes u hongos en la piel sin afectar el estómago.", "cuidados": "Si la piel está muy lastimada o quemada, absorbe más cantidad de medicamento.", "warn": false, "formas": [["formas.html#frm-cremas", "Cremas"], ["formas.html#frm-pomadas", "Pomadas"], ["formas.html#frm-parches", "Parches"]]}, {"id": "via-mucosas", "cat": "topica", "badge": "Ojos, Oídos y Nariz", "badgeClass": "badge-teal", "nombre": "9. Vía Oftálmica (Ojos), Ótica (Oídos) y Nasal (Nariz)", "sitio": "Directamente en el ojo, el conducto del oído o las fosas nasales.", "biodisp": "Acción local en la zona", "inicio": "5 a 15 minutos", "primerPaso": "No", "ventajas": "Alivia rápido molestias en ojos, oídos o nariz con muy poca cantidad de remedio.", "cuidados": "No tocar el ojo ni la piel con la punta del gotero para no contaminar el frasco.", "warn": true, "formas": [["formas.html#frm-inyectables", "Colirios y Gotas Estériles"]]}, {"id": "via-inhalatoria", "cat": "inhalatoria", "badge": "Vía Respiratoria", "badgeClass": "badge-green", "nombre": "10. Vía Inhalatoria (Respirada)", "sitio": "Entra por la boca o nariz directo hacia los bronquios y pulmones.", "biodisp": "Alta en los pulmones", "inicio": "1 a 5 minutos", "primerPaso": "Mínimo", "ventajas": "Abre los bronquios casi al instante en casos de asma o dificultad para respirar.", "cuidados": "Si usas dos inhaladores, aplica primero el que abre los bronquios y espera 5 minutos para el segundo.", "warn": false, "formas": [["formas.html#frm-aerosoles", "Inhaladores y Aerosoles"]]}];
     const cmpA = document.getElementById("cmpSelectA");
     const cmpB = document.getElementById("cmpSelectB");
     const cmpOut = document.getElementById("compareOutput");
@@ -871,12 +1315,218 @@
           });
         });
       }
+
+      // Apertura automática si se navega desde otro módulo mediante #hash
+      function openFromHash() {
+        const hash = window.location.hash ? window.location.hash.slice(1) : "";
+        if (!hash) return;
+        const target = cards.find(c => c.dataset.id === hash);
+        if (target) {
+          cards.forEach(c => { c.style.display = "block"; });
+          if (selector) selector.value = hash;
+          setCardOpen(target, true);
+          setTimeout(() => {
+            target.scrollIntoView({ behavior: "smooth", block: "center" });
+          }, 120);
+        }
+      }
+
+      openFromHash();
+      window.addEventListener("hashchange", openFromHash);
     })();
   </script>
+  <!-- Modal Glosario de Siglas Médicas en Récipes -->
+  <div class="modal-backdrop" id="glossaryModal" role="dialog" aria-modal="true" aria-labelledby="glossaryModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="glossaryModalTitle" style="font-size:1.15rem;">Glosario de Siglas de Récipes</h2>
+          <p style="font-size:0.82rem; color:var(--text-muted);">Abreviaturas frecuentes en prescripciones e indicaciones médicas</p>
+        </div>
+        <button type="button" class="modal-close-btn" id="closeGlossaryBtn">Cerrar ✕</button>
+      </div>
+      <div class="modal-search-bar">
+        <input type="text" id="glossarySearchInput" class="modal-search-input" placeholder="Buscar sigla o término (ej. VO, IM, cada 8, ampolla, SOS)..." autocomplete="off" />
+      </div>
+      <div class="modal-body" id="glossaryList"></div>
+    </div>
+  </div>
 
   <footer>
     <p><strong>FarmaGuía</strong> — Guía práctica y sencilla sobre medicamentos y farmacia.</p>
     <p style="margin-top:4px; font-size:0.8rem;">Información educativa de consulta rápida. Ante cualquier duda médica, consulta siempre con un profesional de la salud.</p>
   </footer>
+
+  <script>
+    (function() {
+      // 1. Menú desplegable (☰)
+      const menuBtn = document.getElementById("menuToggleBtn");
+      const drawer = document.getElementById("navDropdownDrawer");
+
+      if (menuBtn && drawer) {
+        menuBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const isOpen = drawer.classList.toggle("open");
+          menuBtn.setAttribute("aria-expanded", String(isOpen));
+        });
+
+        document.addEventListener("click", (e) => {
+          if (drawer.classList.contains("open") && !drawer.contains(e.target) && !menuBtn.contains(e.target)) {
+            drawer.classList.remove("open");
+            menuBtn.setAttribute("aria-expanded", "false");
+          }
+        });
+
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") {
+            drawer.classList.remove("open");
+            menuBtn.setAttribute("aria-expanded", "false");
+            const modal = document.getElementById("glossaryModal");
+            if (modal) modal.classList.remove("open");
+          }
+        });
+      }
+
+      // 2. Tema Claro / Oscuro con persistencia en localStorage
+      const themeBtn = document.getElementById("themeToggleBtn");
+      const themeLabel = document.getElementById("themeToggleLabel");
+      const themeBadge = document.getElementById("themeToggleBadge");
+
+      function syncThemeUI() {
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        if (themeLabel) themeLabel.textContent = isDark ? "Tema claro" : "Tema oscuro";
+        if (themeBadge) themeBadge.textContent = isDark ? "Activar" : "Activar";
+      }
+
+      syncThemeUI();
+
+      if (themeBtn) {
+        themeBtn.addEventListener("click", () => {
+          const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+          if (isDark) {
+            document.documentElement.removeAttribute("data-theme");
+            try { localStorage.setItem("farmaguia_theme", "light"); } catch (e) {}
+          } else {
+            document.documentElement.setAttribute("data-theme", "dark");
+            try { localStorage.setItem("farmaguia_theme", "dark"); } catch (e) {}
+          }
+          syncThemeUI();
+        });
+      }
+
+      // 3. Tamaño de texto (A-, A, A+) con persistencia en localStorage
+      const fontBtns = Array.from(document.querySelectorAll(".font-btn"));
+      function applyFontScale(scale) {
+        document.documentElement.style.fontSize = scale + "%";
+        fontBtns.forEach(b => b.classList.toggle("active", b.dataset.scale === String(scale)));
+        try { localStorage.setItem("farmaguia_font_scale", String(scale)); } catch (e) {}
+      }
+
+      let initialScale = "100";
+      try {
+        initialScale = localStorage.getItem("farmaguia_font_scale") || "100";
+      } catch (e) {}
+      fontBtns.forEach(b => b.classList.toggle("active", b.dataset.scale === initialScale));
+
+      fontBtns.forEach(btn => {
+        btn.addEventListener("click", () => applyFontScale(btn.dataset.scale));
+      });
+
+      // 4. Glosario de Siglas de Récipes (abreviaturas al final entre paréntesis)
+      const GLOSSARY_DATA = [
+        { term: "Vía Oral (VO)", desc: "El medicamento se administra por la boca y se traga (tabletas, cápsulas, jarabes o suspensiones)." },
+        { term: "Vía Sublingual (SL)", desc: "La tableta se coloca debajo de la lengua hasta disolverse por completo, sin tragar ni masticar." },
+        { term: "Vía Intramuscular (IM)", desc: "Inyección aplicada profundamente en el tejido muscular (generalmente glúteo o músculo deltoides)." },
+        { term: "Vía Intravenosa (IV)", desc: "Administración directa dentro de una vena mediante inyección o infusión (suero)." },
+        { term: "Vía Subcutánea (SC)", desc: "Inyección aplicada en la capa de tejido graso justo debajo de la piel (ej. insulinas y vacunas)." },
+        { term: "Vía Intradérmica (ID)", desc: "Aplicación muy superficial dentro de la dermis (pruebas de sensibilidad, tuberculina o BCG)." },
+        { term: "Vía Tópica (TOP)", desc: "Aplicación externa directa sobre la piel (cremas, pomadas, ungüentos, geles o lociones)." },
+        { term: "Vía Oftálmica (OFT)", desc: "Colirios o ungüentos aplicados directamente en el saco conjuntival del ojo." },
+        { term: "Vía Ótica (OT)", desc: "Gotas aplicadas en el conducto auditivo externo (oído)." },
+        { term: "Vía Nasal (NAS)", desc: "Gotas o inhaladores atomizados aplicados dentro de las fosas nasales." },
+        { term: "Vía Inhalatoria (INH)", desc: "Aerosoles o nebulizaciones inspiradas por boca o nariz hacia los bronquios y pulmones." },
+        { term: "Vía Rectal (VR)", desc: "Supositorios o enemas administrados a través del recto." },
+        { term: "Vía Vaginal (VV)", desc: "Óvulos, tabletas o cremas administrados dentro de la cavidad vaginal." },
+        { term: "Cada 6 horas (c/6h)", desc: "Tomar o aplicar 4 dosis al día manteniendo intervalos regulares de 6 horas." },
+        { term: "Cada 8 horas (c/8h)", desc: "Tomar o aplicar 3 dosis al día (por ejemplo: 6:00 a.m., 2:00 p.m. y 10:00 p.m.)." },
+        { term: "Cada 12 horas (c/12h)", desc: "Tomar o aplicar 2 dosis al día con 12 horas de diferencia entre cada toma." },
+        { term: "Cada 24 horas (c/24h)", desc: "Una sola dosis al día, tomada siempre a la misma hora." },
+        { term: "Según necesidad / Si hay dolor o fiebre (SOS)", desc: "Administrar únicamente en caso de presentarse el síntoma indicado por el médico." },
+        { term: "Antes de las comidas / En ayunas (a.c.)", desc: "Administrar aproximadamente 30 minutos antes de ingerir alimentos." },
+        { term: "Después de las comidas (p.c.)", desc: "Administrar junto con los alimentos o inmediatamente después de comer para evitar irritación gástrica." },
+        { term: "Dosis única (DU)", desc: "Se administra una sola vez en todo el esquema de tratamiento." },
+        { term: "Tableta / Comprimido (tab.)", desc: "Forma farmacéutica sólida obtenida por compresión de polvos medicamentosos." },
+        { term: "Cápsula (cáps.)", desc: "Cubierta soluble de gelatina que contiene polvo, gránulos o líquido en su interior." },
+        { term: "Ampolla (amp.)", desc: "Envase hermético de vidrio o plástico con líquido estéril inyectable o bebible." },
+        { term: "Suspensión (susp.)", desc: "Preparado líquido con partículas sólidas dispersas; requiere agitarse bien antes de cada toma." },
+        { term: "Jarabe (jbe.)", desc: "Solución líquida oral con alta concentración de azúcar o edulcorante." },
+        { term: "Gotas (gts.)", desc: "Forma líquida dosificada mediante gotero calibrado." },
+        { term: "Miligramos (mg)", desc: "Unidad de peso que indica la cantidad de principio activo por unidad o dosis." },
+        { term: "Mililitros (mL)", desc: "Unidad de volumen equivalente a un centímetro cúbico (cc) usada para medir líquidos." },
+        { term: "Cantidad suficiente para (c.s.p.)", desc: "Indica el volumen o peso total de vehículo o excipiente con el que se completa una fórmula." }
+      ];
+
+      const openGlossaryBtn = document.getElementById("openGlossaryBtn");
+      const closeGlossaryBtn = document.getElementById("closeGlossaryBtn");
+      const glossaryModal = document.getElementById("glossaryModal");
+      const glossaryList = document.getElementById("glossaryList");
+      const glossarySearch = document.getElementById("glossarySearchInput");
+
+      function renderGlossary(filterText) {
+        if (!glossaryList) return;
+        const q = (filterText || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
+        const items = GLOSSARY_DATA.filter(g => {
+          const hay = (g.term + " " + g.desc).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+          return !q || hay.includes(q);
+        });
+        if (items.length === 0) {
+          glossaryList.innerHTML = `<p style="text-align:center; color:var(--text-muted); padding:20px;">No se encontraron siglas que coincidan con "${filterText}".</p>`;
+          return;
+        }
+        glossaryList.innerHTML = items.map(g => `
+          <div class="glossary-item">
+            <h4>${g.term}</h4>
+            <p>${g.desc}</p>
+          </div>
+        `).join("");
+      }
+
+      if (openGlossaryBtn && glossaryModal) {
+        openGlossaryBtn.addEventListener("click", () => {
+          if (drawer) drawer.classList.remove("open");
+          if (menuBtn) menuBtn.setAttribute("aria-expanded", "false");
+          glossaryModal.classList.add("open");
+          renderGlossary("");
+          if (glossarySearch) {
+            glossarySearch.value = "";
+            setTimeout(() => glossarySearch.focus(), 60);
+          }
+        });
+      }
+
+      if (closeGlossaryBtn && glossaryModal) {
+        closeGlossaryBtn.addEventListener("click", () => glossaryModal.classList.remove("open"));
+        glossaryModal.addEventListener("click", (e) => {
+          if (e.target === glossaryModal) glossaryModal.classList.remove("open");
+        });
+      }
+
+      if (glossarySearch) {
+        glossarySearch.addEventListener("input", () => renderGlossary(glossarySearch.value));
+      }
+
+      // 5. Registro de Service Worker para soporte sin conexión (GitHub Pages)
+      const offlineStatusText = document.getElementById("offlineStatusText");
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").then(() => {
+            if (offlineStatusText) offlineStatusText.textContent = "Activo offline";
+          }).catch(() => {
+            if (offlineStatusText) offlineStatusText.textContent = "Disponible en web";
+          });
+        });
+      }
+    })();
+  </script>
 </body>
 </html>
