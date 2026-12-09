@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inicio | FarmaGuía</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --primary: #0f4c81;
+      --primary-dark: #093358;
+      --primary-light: #e6f0fa;
+      --accent: #0d9488;
+      --accent-light: #e6f7f5;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --warning: #d97706;
+      --warning-bg: #fffbeb;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --shadow-sm: 0 2px 8px rgba(15, 76, 129, 0.06);
+      --shadow-md: 0 10px 28px rgba(15, 76, 129, 0.09);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      color: #0f172a;
+      line-height: 1.25;
+    }
+
+    /* Barra de navegación */
+    .navbar {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--primary);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 1.12rem;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.15rem;
+      box-shadow: 0 4px 10px rgba(13, 148, 136, 0.25);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 0.87rem;
+      font-weight: 600;
+      padding: 7px 11px;
+      border-radius: 9px;
+      transition: all 0.2s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .nav-links a.active {
+      color: #fff;
+      background: var(--primary);
+    }
+
+    /* Contenedor */
+    .container {
+      max-width: 1160px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 26px 20px 56px;
+      flex: 1;
+    }
+
+    /* Cabecera */
+    .page-header {
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 55%, var(--accent) 100%);
+      color: #fff;
+      border-radius: 20px;
+      padding: 30px 28px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .page-header::after {
+      content: "+";
+      position: absolute;
+      right: 26px;
+      top: -18px;
+      font-size: 10.5rem;
+      font-weight: 800;
+      color: rgba(255, 255, 255, 0.07);
+      pointer-events: none;
+      line-height: 1;
+    }
+
+    .breadcrumb {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      color: #f0f9ff;
+    }
+
+    .breadcrumb a { color: #fff; text-decoration: none; font-weight: 600; }
+    .page-header h1 { color: #fff; font-size: clamp(1.5rem, 3.2vw, 2.2rem); margin-bottom: 8px; }
+    .page-header p { color: rgba(255, 255, 255, 0.93); max-width: 750px; font-size: 0.98rem; }
+
+    /* Filtro de selección inicial */
+    .selector-panel {
+      background: var(--surface);
+      border: 1.5px solid #cbd5e1;
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 22px;
+    }
+
+    .selector-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .selector-label {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .selector-hint {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+    }
+
+    .selector-controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .select-box {
+      flex: 1;
+      min-width: 240px;
+      padding: 11px 14px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+      outline: none;
+      cursor: pointer;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .select-box:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.12);
+      background: #fff;
+    }
+
+    .btn-soft {
+      padding: 10px 15px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-soft:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .btn-primary-sm {
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .btn-primary-sm:hover { opacity: 0.92; }
+
+    /* Tarjetas guardadas por defecto */
+    .accordion-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 16px;
+      align-items: start;
+    }
+
+    .acc-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .acc-card.is-open {
+      border-color: var(--primary);
+      box-shadow: var(--shadow-md);
+    }
+
+    .acc-header {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 18px 20px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: inherit;
+      transition: background 0.18s;
+    }
+
+    .acc-header:hover { background: var(--surface-soft); }
+
+    .acc-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .acc-title-wrap h3 {
+      font-size: 1.06rem;
+      color: #0f172a;
+    }
+
+    .acc-toggle-pill {
+      flex-shrink: 0;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--primary-light);
+      color: var(--primary);
+      transition: all 0.2s;
+    }
+
+    .acc-card.is-open .acc-toggle-pill {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .acc-body {
+      display: none;
+      padding: 0 20px 20px;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      flex-direction: column;
+      gap: 11px;
+      animation: fadeSlide 0.22s ease;
+    }
+
+    .acc-card.is-open .acc-body { display: flex; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 7px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      width: fit-content;
+    }
+
+    .badge-blue { background: var(--primary-light); color: var(--primary); }
+    .badge-teal { background: var(--accent-light); color: var(--accent); }
+    .badge-amber { background: var(--warning-bg); color: var(--warning); }
+    .badge-red { background: var(--danger-bg); color: var(--danger); }
+    .badge-green { background: var(--success-bg); color: var(--success); }
+
+    .info-row { font-size: 0.93rem; color: var(--text); }
+    .info-row strong { color: #0f172a; }
+
+    .alert-tip {
+      margin-top: 4px;
+      background: #f8fafc;
+      border-left: 3.5px solid var(--accent);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      color: #334155;
+    }
+
+    .alert-tip.warn {
+      background: #fffbeb;
+      border-left-color: var(--warning);
+      color: #78350f;
+    }
+
+    /* Cuadro Comparador al final */
+    .compare-section {
+      margin-top: 32px;
+      background: var(--surface);
+      border: 1.5px solid #cbd5e1;
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .compare-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .compare-selectors {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .vs-badge {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 6px 11px;
+      border-radius: 999px;
+      text-align: center;
+    }
+
+    .compare-table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    table.cmp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.91rem;
+      text-align: left;
+    }
+
+    table.cmp-table th {
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 14px;
+      font-weight: 700;
+    }
+
+    table.cmp-table th:first-child {
+      background: var(--primary-dark);
+      width: 22%;
+    }
+
+    table.cmp-table td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    table.cmp-table tr:nth-child(even) td {
+      background: var(--surface-soft);
+    }
+
+    footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 20px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 720px) {
+      .compare-selectors { grid-template-columns: 1fr; }
+      .vs-badge { width: fit-content; margin: 0 auto; }
+      .accordion-grid { grid-template-columns: 1fr; }
+      .page-header { padding: 24px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon">+</span>
+        <span>FarmaGuía</span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html" class="active">Inicio</a>
+        <a href="buscador.html" class="">Buscador</a>
+        <a href="familias.html" class="">Familias</a>
+        <a href="establecimientos.html" class="">Establecimientos</a>
+        <a href="formas.html" class="">Formas</a>
+        <a href="vias.html" class="">Vías</a>
+        <a href="vencimiento.html" class="">Vencimiento</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-header">
+      <div class="breadcrumb">Guía Práctica de Farmacia</div>
+      <h1>Todo sobre Medicamentos en Palabras Sencillas</h1>
+      <p>
+        Elige un módulo en el filtro de abajo o haz clic en la tarjeta que quieras abrir. Toda la información
+        permanece guardada para que la revises con calma y sin enredos.
+      </p>
+    </section>
+
+    <section class="selector-panel">
+      <div class="selector-top">
+        <span class="selector-label">Filtro de Selección de Módulos</span>
+        <span class="selector-hint">Los bloques inician guardados; elige uno para abrirlo</span>
+      </div>
+      <div class="selector-controls">
+        <select id="groupSelector" class="select-box">
+          <option value="none">-- Módulos guardados (elige uno o haz clic en una tarjeta) --</option>
+          <option value="mod-buscador">Módulo 01 · Buscador Rápido de Medicamentos (Atamel, Ibuprofeno...)</option>
+          <option value="mod-familias">Módulo 02 · Familias de los Medicamentos</option>
+          <option value="mod-estab">Módulo 03 · Tipos de Establecimientos Farmacéuticos</option>
+          <option value="mod-formas">Módulo 04 · Formas Farmacéuticas (Tabletas, Jarabes, Cremas...)</option>
+          <option value="mod-vias">Módulo 05 · Vías de Administración (Oral, Inyectada, Tópica...)</option>
+          <option value="mod-vencimiento">Módulo 06 · Verificador de Fecha de Vencimiento</option>
+          <option value="mod-consejos">Guía Rápida · 3 Reglas Básicas de Seguridad</option>
+          <option value="all">Ver todos los módulos desplegados</option>
+        </select>
+        <button type="button" class="btn-soft" id="collapseAllBtn">Guardar todo</button>
+        <button type="button" class="btn-soft" id="expandAllBtn">Ver todo</button>
+      </div>
+    </section>
+
+    <div class="accordion-grid">
+      <article class="acc-card" data-id="mod-buscador">
+        <button type="button" class="acc-header">
+          <div class="acc-title-wrap">
+            <span class="badge badge-teal">Módulo 01 · Consulta Rápida</span>
+            <h3>Buscador de Medicamentos Comunes</h3>
+          </div>
+          <span class="acc-toggle-pill">+ Ver</span>
+        </button>
+        <div class="acc-body">
+          <p class="info-row">
+            Escribe el nombre comercial o genérico de un medicamento (por ejemplo: <strong>Atamel</strong>,
+            <strong>Ibuprofeno</strong>, <strong>Buscapina</strong> o <strong>Omeprazol</strong>) para consultar al instante
+            su grupo farmacológico, principio activo e indicación terapéutica.
+          </p>
+          <a href="buscador.html" class="btn-primary-sm" style="text-decoration:none; text-align:center; background:var(--accent);">Abrir Buscador de Medicamentos →</a>
+        </div>
+      </article>
+
+      <article class="acc-card" data-id="mod-familias">
+        <button type="button" class="acc-header">
+          <div class="acc-title-wrap">
+            <span class="badge badge-blue">Módulo 02 · Grupos de Remedios</span>
+            <h3>Familias de los Medicamentos</h3>
+          </div>
+          <span class="acc-toggle-pill">+ Ver</span>
+        </button>
+        <div class="acc-body">
+          <p class="info-row">
+            Conoce cómo se agrupan los medicamentos según lo que hacen en el cuerpo (para el dolor, infecciones,
+            tensión, estómago, alergias y respiración), explicado de forma clara y con comparador.
+          </p>
+          <a href="familias.html" class="btn-primary-sm" style="text-decoration:none; text-align:center;">Entrar a Familias →</a>
+        </div>
+      </article>
+
+      <article class="acc-card" data-id="mod-estab">
+        <button type="button" class="acc-header">
+          <div class="acc-title-wrap">
+            <span class="badge badge-teal">Módulo 03 · Lugares Autorizados</span>
+            <h3>Tipos de Establecimientos Farmacéuticos</h3>
+          </div>
+          <span class="acc-toggle-pill">+ Ver</span>
+        </button>
+        <div class="acc-body">
+          <p class="info-row">
+            Diferencia fácilmente entre una farmacia de barrio, una farmacia de hospital, una droguería mayorista,
+            un laboratorio fabricante y otros establecimientos autorizados.
+          </p>
+          <a href="establecimientos.html" class="btn-primary-sm" style="text-decoration:none; text-align:center;">Entrar a Establecimientos →</a>
+        </div>
+      </article>
+
+      <article class="acc-card" data-id="mod-formas">
+        <button type="button" class="acc-header">
+          <div class="acc-title-wrap">
+            <span class="badge badge-blue">Módulo 04 · Presentaciones</span>
+            <h3>Formas Farmacéuticas</h3>
+          </div>
+          <span class="acc-toggle-pill">+ Ver</span>
+        </button>
+        <div class="acc-body">
+          <p class="info-row">
+            Aprende qué diferencia a una tableta de una cápsula, un jarabe de una suspensión, o una crema de una
+            pomada, y qué cuidados requiere cada presentación.
+          </p>
+          <a href="formas.html" class="btn-primary-sm" style="text-decoration:none; text-align:center;">Entrar a Formas →</a>
+        </div>
+      </article>
+
+      <article class="acc-card" data-id="mod-vias">
+        <button type="button" class="acc-header">
+          <div class="acc-title-wrap">
+            <span class="badge badge-teal">Módulo 05 · Cómo se Aplican</span>
+            <h3>Vías de Administración</h3>
+          </div>
+          <span class="acc-toggle-pill">+ Ver</span>
+        </button>
+        <div class="acc-body">
+          <p class="info-row">
+            Conoce las distintas rutas por donde entran los medicamentos al cuerpo (tomados, debajo de la lengua,
+            inyectados, en la piel o inhalados) y qué tan rápido hacen efecto.
+          </p>
+          <a href="vias.html" class="btn-primary-sm" style="text-decoration:none; text-align:center;">Entrar a Vías →</a>
+        </div>
+      </article>
+
+      <article class="acc-card" data-id="mod-vencimiento">
+        <button type="button" class="acc-header">
+          <div class="acc-title-wrap">
+            <span class="badge badge-amber">Módulo 06 · Revisión de Fechas</span>
+            <h3>Verificador de Fecha de Vencimiento</h3>
+          </div>
+          <span class="acc-toggle-pill">+ Ver</span>
+        </button>
+        <div class="acc-body">
+          <p class="info-row">
+            Escribe la fecha de vencimiento de una caja o frasco y el sistema la compara automáticamente con el día
+            de hoy para indicarte con un semáforo si está vigente, próxima a vencer o vencida.
+          </p>
+          <a href="vencimiento.html" class="btn-primary-sm" style="text-decoration:none; text-align:center; background:var(--warning);">Revisar Vencimiento →</a>
+        </div>
+      </article>
+
+      <article class="acc-card" data-id="mod-consejos">
+        <button type="button" class="acc-header">
+          <div class="acc-title-wrap">
+            <span class="badge badge-green">Guía Práctica</span>
+            <h3>3 Reglas Básicas de Seguridad</h3>
+          </div>
+          <span class="acc-toggle-pill">+ Ver</span>
+        </button>
+        <div class="acc-body">
+          <p class="info-row"><strong>1. Verificación de los 5 correctos:</strong> Que sea la persona correcta, el medicamento correcto, la dosis justa, la forma de aplicación correcta y a la hora indicada.</p>
+          <p class="info-row"><strong>2. Rotación de inventario (Sistema FEFO):</strong> Coloca adelante en el estante las cajas que vencen más pronto.</p>
+          <p class="info-row"><strong>3. Condiciones de almacenamiento y cadena de frío:</strong> Guarda los medicamentos en lugares frescos y secos; los que van en nevera (como las insulinas) deben estar fríos pero nunca congelados.</p>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <script>
+    (function() {
+      const selector = document.getElementById("groupSelector");
+      const collapseAllBtn = document.getElementById("collapseAllBtn");
+      const expandAllBtn = document.getElementById("expandAllBtn");
+      const cards = Array.from(document.querySelectorAll(".acc-card"));
+
+      function setCardOpen(card, open) {
+        card.classList.toggle("is-open", open);
+        const pill = card.querySelector(".acc-toggle-pill");
+        if (pill) pill.textContent = open ? "− Guardar" : "+ Ver";
+      }
+
+      cards.forEach(card => {
+        const header = card.querySelector(".acc-header");
+        if (header) {
+          header.addEventListener("click", () => {
+            const willOpen = !card.classList.contains("is-open");
+            setCardOpen(card, willOpen);
+          });
+        }
+      });
+
+      if (selector) {
+        selector.addEventListener("change", () => {
+          const val = selector.value;
+          if (val === "none") {
+            cards.forEach(c => {
+              c.style.display = "block";
+              setCardOpen(c, false);
+            });
+          } else if (val === "all") {
+            cards.forEach(c => {
+              c.style.display = "block";
+              setCardOpen(c, true);
+            });
+          } else {
+            cards.forEach(c => {
+              const matchId = c.dataset.id === val;
+              const matchCat = c.dataset.cat === val;
+              if (matchId || matchCat) {
+                c.style.display = "block";
+                setCardOpen(c, true);
+              } else {
+                c.style.display = "none";
+                setCardOpen(c, false);
+              }
+            });
+          }
+        });
+      }
+
+      if (collapseAllBtn) {
+        collapseAllBtn.addEventListener("click", () => {
+          if (selector) selector.value = "none";
+          cards.forEach(c => {
+            c.style.display = "block";
+            setCardOpen(c, false);
+          });
+        });
+      }
+
+      if (expandAllBtn) {
+        expandAllBtn.addEventListener("click", () => {
+          if (selector) selector.value = "all";
+          cards.forEach(c => {
+            c.style.display = "block";
+            setCardOpen(c, true);
+          });
+        });
+      }
+    })();
+  </script>
+
+  <footer>
+    <p><strong>FarmaGuía</strong> — Guía práctica y sencilla sobre medicamentos y farmacia.</p>
+    <p style="margin-top:4px; font-size:0.8rem;">Información educativa de consulta rápida. Ante cualquier duda médica, consulta siempre con un profesional de la salud.</p>
+  </footer>
+</body>
+</html>

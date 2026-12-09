@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Formas Farmacéuticas | FarmaGuía</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --primary: #0f4c81;
+      --primary-dark: #093358;
+      --primary-light: #e6f0fa;
+      --accent: #0d9488;
+      --accent-light: #e6f7f5;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --warning: #d97706;
+      --warning-bg: #fffbeb;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --shadow-sm: 0 2px 8px rgba(15, 76, 129, 0.06);
+      --shadow-md: 0 10px 28px rgba(15, 76, 129, 0.09);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      color: #0f172a;
+      line-height: 1.25;
+    }
+
+    /* Barra de navegación */
+    .navbar {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--primary);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 1.12rem;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.15rem;
+      box-shadow: 0 4px 10px rgba(13, 148, 136, 0.25);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 0.87rem;
+      font-weight: 600;
+      padding: 7px 11px;
+      border-radius: 9px;
+      transition: all 0.2s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .nav-links a.active {
+      color: #fff;
+      background: var(--primary);
+    }
+
+    /* Contenedor */
+    .container {
+      max-width: 1160px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 26px 20px 56px;
+      flex: 1;
+    }
+
+    /* Cabecera */
+    .page-header {
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 55%, var(--accent) 100%);
+      color: #fff;
+      border-radius: 20px;
+      padding: 30px 28px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .page-header::after {
+      content: "+";
+      position: absolute;
+      right: 26px;
+      top: -18px;
+      font-size: 10.5rem;
+      font-weight: 800;
+      color: rgba(255, 255, 255, 0.07);
+      pointer-events: none;
+      line-height: 1;
+    }
+
+    .breadcrumb {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      color: #f0f9ff;
+    }
+
+    .breadcrumb a { color: #fff; text-decoration: none; font-weight: 600; }
+    .page-header h1 { color: #fff; font-size: clamp(1.5rem, 3.2vw, 2.2rem); margin-bottom: 8px; }
+    .page-header p { color: rgba(255, 255, 255, 0.93); max-width: 750px; font-size: 0.98rem; }
+
+    /* Filtro de selección inicial */
+    .selector-panel {
+      background: var(--surface);
+      border: 1.5px solid #cbd5e1;
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 22px;
+    }
+
+    .selector-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .selector-label {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .selector-hint {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+    }
+
+    .selector-controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .select-box {
+      flex: 1;
+      min-width: 240px;
+      padding: 11px 14px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+      outline: none;
+      cursor: pointer;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .select-box:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.12);
+      background: #fff;
+    }
+
+    .btn-soft {
+      padding: 10px 15px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-soft:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .btn-primary-sm {
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .btn-primary-sm:hover { opacity: 0.92; }
+
+    /* Tarjetas guardadas por defecto */
+    .accordion-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 16px;
+      align-items: start;
+    }
+
+    .acc-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .acc-card.is-open {
+      border-color: var(--primary);
+      box-shadow: var(--shadow-md);
+    }
+
+    .acc-header {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 18px 20px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: inherit;
+      transition: background 0.18s;
+    }
+
+    .acc-header:hover { background: var(--surface-soft); }
+
+    .acc-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .acc-title-wrap h3 {
+      font-size: 1.06rem;
+      color: #0f172a;
+    }
+
+    .acc-toggle-pill {
+      flex-shrink: 0;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--primary-light);
+      color: var(--primary);
+      transition: all 0.2s;
+    }
+
+    .acc-card.is-open .acc-toggle-pill {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .acc-body {
+      display: none;
+      padding: 0 20px 20px;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      flex-direction: column;
+      gap: 11px;
+      animation: fadeSlide 0.22s ease;
+    }
+
+    .acc-card.is-open .acc-body { display: flex; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 7px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      width: fit-content;
+    }
+
+    .badge-blue { background: var(--primary-light); color: var(--primary); }
+    .badge-teal { background: var(--accent-light); color: var(--accent); }
+    .badge-amber { background: var(--warning-bg); color: var(--warning); }
+    .badge-red { background: var(--danger-bg); color: var(--danger); }
+    .badge-green { background: var(--success-bg); color: var(--success); }
+
+    .info-row { font-size: 0.93rem; color: var(--text); }
+    .info-row strong { color: #0f172a; }
+
+    .alert-tip {
+      margin-top: 4px;
+      background: #f8fafc;
+      border-left: 3.5px solid var(--accent);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      color: #334155;
+    }
+
+    .alert-tip.warn {
+      background: #fffbeb;
+      border-left-color: var(--warning);
+      color: #78350f;
+    }
+
+    /* Cuadro Comparador al final */
+    .compare-section {
+      margin-top: 32px;
+      background: var(--surface);
+      border: 1.5px solid #cbd5e1;
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .compare-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .compare-selectors {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .vs-badge {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 6px 11px;
+      border-radius: 999px;
+      text-align: center;
+    }
+
+    .compare-table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    table.cmp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.91rem;
+      text-align: left;
+    }
+
+    table.cmp-table th {
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 14px;
+      font-weight: 700;
+    }
+
+    table.cmp-table th:first-child {
+      background: var(--primary-dark);
+      width: 22%;
+    }
+
+    table.cmp-table td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    table.cmp-table tr:nth-child(even) td {
+      background: var(--surface-soft);
+    }
+
+    footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 20px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 720px) {
+      .compare-selectors { grid-template-columns: 1fr; }
+      .vs-badge { width: fit-content; margin: 0 auto; }
+      .accordion-grid { grid-template-columns: 1fr; }
+      .page-header { padding: 24px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon">+</span>
+        <span>FarmaGuía</span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html" class="">Inicio</a>
+        <a href="buscador.html" class="">Buscador</a>
+        <a href="familias.html" class="">Familias</a>
+        <a href="establecimientos.html" class="">Establecimientos</a>
+        <a href="formas.html" class="active">Formas</a>
+        <a href="vias.html" class="">Vías</a>
+        <a href="vencimiento.html" class="">Vencimiento</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-header">
+      <div class="breadcrumb"><a href="index.html">Inicio</a> / Módulo 04</div>
+      <h1>Formas Farmacéuticas</h1>
+      <p>
+        Elige un grupo o una presentación en el filtro de abajo para ver cómo está hecha y qué cuidados necesita.
+        Al final puedes comparar dos presentaciones.
+      </p>
+    </section>
+
+    <section class="selector-panel">
+      <div class="selector-top">
+        <span class="selector-label">Filtro de Selección de Formas Farmacéuticas</span>
+        <span class="selector-hint">Las fichas inician guardadas; elige una categoría o forma para abrir</span>
+      </div>
+      <div class="selector-controls">
+        <select id="groupSelector" class="select-box">
+          <option value="none">-- Formas farmacéuticas guardadas (elige una para abrir) --</option>
+          <optgroup label="Filtrar por Tipo">
+            <option value="solida">Grupo: Sólidas (Tabletas, Cápsulas, Polvos...)</option>
+            <option value="semisolida">Grupo: Semisólidas (Cremas, Pomadas, Geles...)</option>
+            <option value="liquida">Grupo: Líquidas (Jarabes, Suspensiones, Inyectables...)</option>
+            <option value="gaseosa">Grupo: Inhaladores y Parches</option>
+          </optgroup>
+          <optgroup label="Presentaciones Individuales (12)">
+            <option value="frm-tabletas">Tabletas y Comprimidos</option>
+<option value="frm-capsulas">Cápsulas (Duras y Blandas)</option>
+<option value="frm-polvos">Polvos y Sobres para Preparar</option>
+<option value="frm-supositorios">Supositorios y Óvulos</option>
+<option value="frm-pomadas">Pomadas y Ungüentos</option>
+<option value="frm-cremas">Cremas</option>
+<option value="frm-geles">Geles y Pastas</option>
+<option value="frm-jarabes">Soluciones y Jarabes</option>
+<option value="frm-suspensiones">Suspensiones</option>
+<option value="frm-inyectables">Inyectables (Ampollas) y Gotas para Ojos (Colirios)</option>
+<option value="frm-aerosoles">Inhaladores y Aerosoles</option>
+<option value="frm-parches">Parches para la Piel</option>
+          </optgroup>
+          <option value="all">Ver todas las formas desplegadas</option>
+        </select>
+        <button type="button" class="btn-soft" id="collapseAllBtn">Guardar todo</button>
+        <button type="button" class="btn-soft" id="expandAllBtn">Ver todo</button>
+      </div>
+    </section>
+
+    <div class="accordion-grid">
+      
+      <article class="acc-card" data-id="frm-tabletas" data-cat="solida">
+        <button type="button" class="acc-header">
+          <div class="acc-title-wrap">
+            <span class="badge badge-blue">Presentación Sólida</span>
+            <h3>Tabletas y Comprimidos</h3>
+          </div>
+          <span class="acc-toggle-pill">+ Ver</span>
+        </button>
+        <div class="acc-body">
+          <p class="info-row"><strong>Definición farmacéutica:</strong> Pastillas sólidas fabricadas al prensar el polvo del medicamento. Algunas tienen ranura para partirse, otras tienen capa protectora (grageas) o son de efecto prolongado.</p>
+          <p class="info-row"><strong>Ventajas galénicas:</strong> Traen la dosis exacta, son fáciles de guardar y duran bastante tiempo.</p>
+          <div class="alert-tip warn"><strong>Consideración técnica y conservación:</strong> No partas ni tritures tabletas con capa brillante o de 'liberación prolongada', porque pierden su protección.</div>
+        </div>
+      </article>
+    
+      <article class="acc-card" data-id="frm-capsulas" data-cat="solida">
+        <button type="button" class="acc-header">
+          <div class="acc-title-wrap">
+            <span class="badge badge-blue">Presentación Sólida</span>
+            <h3>Cápsulas (Duras y Blandas)</h3>
+          </div>
+          <span class="acc-toggle-pill">+ Ver</span>
+        </button>
+        <div class="acc-body">
+          <p class="info-row"><strong>Definición farmacéutica:</strong> Cubierta suave que se deshace rápido en el estómago y guarda polvo por dentro (cápsulas duras) o líquido/aceite (cápsulas blandas).</p>
+          <p class="info-row"><strong>Ventajas galénicas:</strong> Evitan sentir sabores u olores amargos al tragarlas.</p>
+          <div class="alert-tip"><strong>Consideración técnica y conservación:</strong> Guardarlas lejos de la humedad y el calor para que no se ablanden ni se peguen.</div>
+        </div>
+      </article>
+    
+      <article class="acc-card" data-id="frm-polvos" data-cat="solida">
+        <button type="button" class="acc-header">
+          <div class="acc-title-wrap">
+            <span class="badge badge-blue">Presentación Sólida</span>
+            <h3>Polvos y Sobres para Preparar</h3>
+          </div>
+          <span class="acc-toggle-pill">+ Ver</span>
+        </button>
+        <div class="acc-body">
+          <p class="info-row"><strong>Definición farmacéutica:</strong> Polvos secos que se mezclan con agua antes de tomarse, como los sobres de suero oral o los antibióticos en frasco para preparar.</p>
+          <p class="info-row"><strong>Ventajas galénicas:</strong> Se conservan mejor en seco antes de añadirles agua.</p>
+          <div class="alert-tip"><strong>Consideración técnica y conservación:</strong> Cuando prepares un frasco con agua, anota la fecha en la etiqueta: suele durar solo entre 7 y 14 días.</div>
+        </div>
+      </article>
+    
+      <article class="acc-card" data-id="frm-supositorios" data-cat="solida">
+        <button type="button" class="acc-header">
+          <div class="acc-title-wrap">
+            <span class="badge badge-blue">Presentación Sólida</span>
+            <h3>Supositorios y Óvulos</h3>
+          </div>
+          <span class="acc-toggle-pill">+ Ver</span>
+        </button>
+        <div class="acc-body">
+          <p class="info-row"><strong>Definición farmacéutica:</strong> Preparados con forma cónica u ovalada que se derriten suavemente con el calor del cuerpo al colocarse por vía rectal (supositorios) o vaginal (óvulos).</p>
+          <p class="info-row"><strong>Ventajas galénicas:</strong> Muy útiles cuando una persona tiene muchos vómitos o para tratar infecciones locales.</p>
+          <div class="alert-tip"><strong>Consideración técnica y conservación:</strong> Mantenerlos en un lugar fresco para que no se ablanden antes de usarlos.</div>
+        </div>
+      </article>
+    
+      <article class="acc-card" data-id="frm-pomadas" data-cat="semisolida">
+        <button type="button" class="acc-header">
+          <div class="acc-title-wrap">
+            <span class="badge badge-teal">Presentación Semisólida</span>
+            <h3>Pomadas y Ungüentos</h3>
+          </div>
+          <span class="acc-toggle-pill">+ Ver</span>
+        </button>
+        <div class="acc-body">
+          <p class="info-row"><strong>Definición farmacéutica:</strong> Preparados espesos de base grasosa (como vaselina) que casi no tienen agua.</p>
+          <p class="info-row"><strong>Ventajas galénicas:</strong> Crean una capa protectora que suaviza la piel muy seca y ayuda a que el remedio penetre profundo.</p>
+          <div class="alert-tip"><strong>Consideración técnica y conservación:</strong> No aplicar pomadas muy grasosas sobre heridas abiertas que estén botando líquido.</div>
+        </div>
+      </article>
+    
+      <article class="acc-card" data-id="frm-cremas" data-cat="semisolida">
+        <button type="button" class="acc-header">
+          <div class="acc-title-wrap">
+            <span class="badge badge-teal">Presentación Semisólida</span>
+            <h3>Cremas</h3>
+          </div>
+          <span class="acc-toggle-pill">+ Ver</span>
+        </button>
+        <div class="acc-body">
+          <p class="info-row"><strong>Definición farmacéutica:</strong> Mezclas suaves de agua y aceite que se esparcen con facilidad sobre la piel.</p>
+          <p class="info-row"><strong>Ventajas galénicas:</strong> Se absorben rápido, no dejan la piel tan grasosa y se quitan fácil con agua.</p>
+          <div class="alert-tip"><strong>Consideración técnica y conservación:</strong> Aplicar una capa fina sobre la piel limpia y seca, lavándose las manos antes y después.</div>
+        </div>
+      </article>
+    
+      <article class="acc-card" data-id="frm-geles" data-cat="semisolida">
+        <button type="button" class="acc-header">
+          <div class="acc-title-wrap">
+            <span class="badge badge-teal">Presentación Semisólida</span>
+            <h3>Geles y Pastas</h3>
+          </div>
+          <span class="acc-toggle-pill">+ Ver</span>
+        </button>
+        <div class="acc-body">
+          <p class="info-row"><strong>Definición farmacéutica:</strong> Los geles son transparentes, frescos y a base de agua o alcohol; las pastas son espesas con polvos protectores (como la crema de óxido de zinc para pañalitis).</p>
+          <p class="info-row"><strong>Ventajas galénicas:</strong> Los geles refrescan golpes o inflamaciones; las pastas protegen la piel de la humedad.</p>
+          <div class="alert-tip"><strong>Consideración técnica y conservación:</strong> No aplicar geles con alcohol sobre heridas abiertas ni partes íntimas porque arden.</div>
+        </div>
+      </article>
+    
+      <article class="acc-card" data-id="frm-jarabes" data-cat="liquida">
+        <button type="button" class="acc-header">
+          <div class="acc-title-wrap">
+            <span class="badge badge-amber">Presentación Líquida</span>
+            <h3>Soluciones y Jarabes</h3>
+          </div>
+          <span class="acc-toggle-pill">+ Ver</span>
+        </button>
+        <div class="acc-body">
+          <p class="info-row"><strong>Definición farmacéutica:</strong> Líquidos transparentes o espesos donde el medicamento está totalmente disuelto. Los jarabes llevan azúcar o saborizantes para mejorar el gusto.</p>
+          <p class="info-row"><strong>Ventajas galénicas:</strong> Hacen efecto rápido y son fáciles de medir en cucharadas o jeringas para niños.</p>
+          <div class="alert-tip warn"><strong>Consideración técnica y conservación:</strong> Si la persona es diabética, revisar en la caja que el jarabe sea 'sin azúcar'.</div>
+        </div>
+      </article>
+    
+      <article class="acc-card" data-id="frm-suspensiones" data-cat="liquida">
+        <button type="button" class="acc-header">
+          <div class="acc-title-wrap">
+            <span class="badge badge-amber">Presentación Líquida</span>
+            <h3>Suspensiones</h3>
+          </div>
+          <span class="acc-toggle-pill">+ Ver</span>
+        </button>
+        <div class="acc-body">
+          <p class="info-row"><strong>Definición farmacéutica:</strong> Líquidos un poco espesos que tienen partículas muy finas flotando y que se van al fondo del frasco cuando está quieto.</p>
+          <p class="info-row"><strong>Ventajas galénicas:</strong> Permiten tomar en líquido medicamentos que no se disuelven por completo en agua.</p>
+          <div class="alert-tip warn"><strong>Consideración técnica y conservación:</strong> Regla de oro: 'Agítese bien antes de usar' para que cada cucharada tenga la misma cantidad de remedio.</div>
+        </div>
+      </article>
+    
+      <article class="acc-card" data-id="frm-inyectables" data-cat="liquida">
+        <button type="button" class="acc-header">
+          <div class="acc-title-wrap">
+            <span class="badge badge-amber">Presentación Líquida Estéril</span>
+            <h3>Inyectables (Ampollas) y Gotas para Ojos (Colirios)</h3>
+          </div>
+          <span class="acc-toggle-pill">+ Ver</span>
+        </button>
+        <div class="acc-body">
+          <p class="info-row"><strong>Definición farmacéutica:</strong> Líquidos totalmente libres de microbios e impurezas, preparados con sumo cuidado para inyectarse o aplicarse en los ojos.</p>
+          <p class="info-row"><strong>Ventajas galénicas:</strong> Actúan muy rápido y con total limpieza.</p>
+          <div class="alert-tip warn"><strong>Consideración técnica y conservación:</strong> Las gotas para los ojos (colirios) deben desecharse aproximadamente 1 mes después de abrir el frasco.</div>
+        </div>
+      </article>
+    
+      <article class="acc-card" data-id="frm-aerosoles" data-cat="gaseosa">
+        <button type="button" class="acc-header">
+          <div class="acc-title-wrap">
+            <span class="badge badge-green">Presentación en Spray / Gas</span>
+            <h3>Inhaladores y Aerosoles</h3>
+          </div>
+          <span class="acc-toggle-pill">+ Ver</span>
+        </button>
+        <div class="acc-body">
+          <p class="info-row"><strong>Definición farmacéutica:</strong> Envases que liberan el medicamento en forma de nube muy fina o polvo seco para respirarlo directo hacia los pulmones.</p>
+          <p class="info-row"><strong>Ventajas galénicas:</strong> Alivian el ahogo en pocos minutos usando dosis muy pequeñas.</p>
+          <div class="alert-tip"><strong>Consideración técnica y conservación:</strong> Agitar antes de disparar y coordinar el disparo mientras se toma aire profundo.</div>
+        </div>
+      </article>
+    
+      <article class="acc-card" data-id="frm-parches" data-cat="gaseosa">
+        <button type="button" class="acc-header">
+          <div class="acc-title-wrap">
+            <span class="badge badge-green">Liberación Continua</span>
+            <h3>Parches para la Piel</h3>
+          </div>
+          <span class="acc-toggle-pill">+ Ver</span>
+        </button>
+        <div class="acc-body">
+          <p class="info-row"><strong>Definición farmacéutica:</strong> Adhesivos medicados que se pegan sobre la piel sana y van soltando el medicamento poco a poco hacia la sangre.</p>
+          <p class="info-row"><strong>Ventajas galénicas:</strong> Mantienen el efecto constante durante 1 o varios días sin tener que tomar pastillas.</p>
+          <div class="alert-tip"><strong>Consideración técnica y conservación:</strong> Cambiar el lugar donde se pega cada parche nuevo y nunca cortarlo con tijeras.</div>
+        </div>
+      </article>
+    
+    </div>
+
+    <section class="compare-section">
+      <div class="compare-header">
+        <div>
+          <h2 style="font-size:1.18rem;">Comparador de Formas Farmacéuticas</h2>
+          <p style="font-size:0.88rem; color:var(--text-muted);">Elige dos presentaciones (por ejemplo: Jarabe vs Suspensión, o Crema vs Pomada) para compararlas.</p>
+        </div>
+        <button type="button" class="btn-soft" id="clearCompareBtn">Ocultar comparación</button>
+      </div>
+      <div class="compare-selectors">
+        <select id="cmpSelectA" class="select-box">
+          <option value="">-- Selecciona Forma A --</option>
+          <option value="frm-tabletas">Tabletas y Comprimidos</option>
+<option value="frm-capsulas">Cápsulas (Duras y Blandas)</option>
+<option value="frm-polvos">Polvos y Sobres para Preparar</option>
+<option value="frm-supositorios">Supositorios y Óvulos</option>
+<option value="frm-pomadas">Pomadas y Ungüentos</option>
+<option value="frm-cremas">Cremas</option>
+<option value="frm-geles">Geles y Pastas</option>
+<option value="frm-jarabes">Soluciones y Jarabes</option>
+<option value="frm-suspensiones">Suspensiones</option>
+<option value="frm-inyectables">Inyectables (Ampollas) y Gotas para Ojos (Colirios)</option>
+<option value="frm-aerosoles">Inhaladores y Aerosoles</option>
+<option value="frm-parches">Parches para la Piel</option>
+        </select>
+        <span class="vs-badge">VS</span>
+        <select id="cmpSelectB" class="select-box">
+          <option value="">-- Selecciona Forma B --</option>
+          <option value="frm-tabletas">Tabletas y Comprimidos</option>
+<option value="frm-capsulas">Cápsulas (Duras y Blandas)</option>
+<option value="frm-polvos">Polvos y Sobres para Preparar</option>
+<option value="frm-supositorios">Supositorios y Óvulos</option>
+<option value="frm-pomadas">Pomadas y Ungüentos</option>
+<option value="frm-cremas">Cremas</option>
+<option value="frm-geles">Geles y Pastas</option>
+<option value="frm-jarabes">Soluciones y Jarabes</option>
+<option value="frm-suspensiones">Suspensiones</option>
+<option value="frm-inyectables">Inyectables (Ampollas) y Gotas para Ojos (Colirios)</option>
+<option value="frm-aerosoles">Inhaladores y Aerosoles</option>
+<option value="frm-parches">Parches para la Piel</option>
+        </select>
+      </div>
+      <div id="compareOutput"></div>
+    </section>
+  </main>
+
+  <script>
+    const FORMAS_DB = [{"id": "frm-tabletas", "cat": "solida", "badge": "Presentación Sólida", "badgeClass": "badge-blue", "nombre": "Tabletas y Comprimidos", "descripcion": "Pastillas sólidas fabricadas al prensar el polvo del medicamento. Algunas tienen ranura para partirse, otras tienen capa protectora (grageas) o son de efecto prolongado.", "ventajas": "Traen la dosis exacta, son fáciles de guardar y duran bastante tiempo.", "regla": "No partas ni tritures tabletas con capa brillante o de 'liberación prolongada', porque pierden su protección.", "warn": true}, {"id": "frm-capsulas", "cat": "solida", "badge": "Presentación Sólida", "badgeClass": "badge-blue", "nombre": "Cápsulas (Duras y Blandas)", "descripcion": "Cubierta suave que se deshace rápido en el estómago y guarda polvo por dentro (cápsulas duras) o líquido/aceite (cápsulas blandas).", "ventajas": "Evitan sentir sabores u olores amargos al tragarlas.", "regla": "Guardarlas lejos de la humedad y el calor para que no se ablanden ni se peguen.", "warn": false}, {"id": "frm-polvos", "cat": "solida", "badge": "Presentación Sólida", "badgeClass": "badge-blue", "nombre": "Polvos y Sobres para Preparar", "descripcion": "Polvos secos que se mezclan con agua antes de tomarse, como los sobres de suero oral o los antibióticos en frasco para preparar.", "ventajas": "Se conservan mejor en seco antes de añadirles agua.", "regla": "Cuando prepares un frasco con agua, anota la fecha en la etiqueta: suele durar solo entre 7 y 14 días.", "warn": false}, {"id": "frm-supositorios", "cat": "solida", "badge": "Presentación Sólida", "badgeClass": "badge-blue", "nombre": "Supositorios y Óvulos", "descripcion": "Preparados con forma cónica u ovalada que se derriten suavemente con el calor del cuerpo al colocarse por vía rectal (supositorios) o vaginal (óvulos).", "ventajas": "Muy útiles cuando una persona tiene muchos vómitos o para tratar infecciones locales.", "regla": "Mantenerlos en un lugar fresco para que no se ablanden antes de usarlos.", "warn": false}, {"id": "frm-pomadas", "cat": "semisolida", "badge": "Presentación Semisólida", "badgeClass": "badge-teal", "nombre": "Pomadas y Ungüentos", "descripcion": "Preparados espesos de base grasosa (como vaselina) que casi no tienen agua.", "ventajas": "Crean una capa protectora que suaviza la piel muy seca y ayuda a que el remedio penetre profundo.", "regla": "No aplicar pomadas muy grasosas sobre heridas abiertas que estén botando líquido.", "warn": false}, {"id": "frm-cremas", "cat": "semisolida", "badge": "Presentación Semisólida", "badgeClass": "badge-teal", "nombre": "Cremas", "descripcion": "Mezclas suaves de agua y aceite que se esparcen con facilidad sobre la piel.", "ventajas": "Se absorben rápido, no dejan la piel tan grasosa y se quitan fácil con agua.", "regla": "Aplicar una capa fina sobre la piel limpia y seca, lavándose las manos antes y después.", "warn": false}, {"id": "frm-geles", "cat": "semisolida", "badge": "Presentación Semisólida", "badgeClass": "badge-teal", "nombre": "Geles y Pastas", "descripcion": "Los geles son transparentes, frescos y a base de agua o alcohol; las pastas son espesas con polvos protectores (como la crema de óxido de zinc para pañalitis).", "ventajas": "Los geles refrescan golpes o inflamaciones; las pastas protegen la piel de la humedad.", "regla": "No aplicar geles con alcohol sobre heridas abiertas ni partes íntimas porque arden.", "warn": false}, {"id": "frm-jarabes", "cat": "liquida", "badge": "Presentación Líquida", "badgeClass": "badge-amber", "nombre": "Soluciones y Jarabes", "descripcion": "Líquidos transparentes o espesos donde el medicamento está totalmente disuelto. Los jarabes llevan azúcar o saborizantes para mejorar el gusto.", "ventajas": "Hacen efecto rápido y son fáciles de medir en cucharadas o jeringas para niños.", "regla": "Si la persona es diabética, revisar en la caja que el jarabe sea 'sin azúcar'.", "warn": true}, {"id": "frm-suspensiones", "cat": "liquida", "badge": "Presentación Líquida", "badgeClass": "badge-amber", "nombre": "Suspensiones", "descripcion": "Líquidos un poco espesos que tienen partículas muy finas flotando y que se van al fondo del frasco cuando está quieto.", "ventajas": "Permiten tomar en líquido medicamentos que no se disuelven por completo en agua.", "regla": "Regla de oro: 'Agítese bien antes de usar' para que cada cucharada tenga la misma cantidad de remedio.", "warn": true}, {"id": "frm-inyectables", "cat": "liquida", "badge": "Presentación Líquida Estéril", "badgeClass": "badge-amber", "nombre": "Inyectables (Ampollas) y Gotas para Ojos (Colirios)", "descripcion": "Líquidos totalmente libres de microbios e impurezas, preparados con sumo cuidado para inyectarse o aplicarse en los ojos.", "ventajas": "Actúan muy rápido y con total limpieza.", "regla": "Las gotas para los ojos (colirios) deben desecharse aproximadamente 1 mes después de abrir el frasco.", "warn": true}, {"id": "frm-aerosoles", "cat": "gaseosa", "badge": "Presentación en Spray / Gas", "badgeClass": "badge-green", "nombre": "Inhaladores y Aerosoles", "descripcion": "Envases que liberan el medicamento en forma de nube muy fina o polvo seco para respirarlo directo hacia los pulmones.", "ventajas": "Alivian el ahogo en pocos minutos usando dosis muy pequeñas.", "regla": "Agitar antes de disparar y coordinar el disparo mientras se toma aire profundo.", "warn": false}, {"id": "frm-parches", "cat": "gaseosa", "badge": "Liberación Continua", "badgeClass": "badge-green", "nombre": "Parches para la Piel", "descripcion": "Adhesivos medicados que se pegan sobre la piel sana y van soltando el medicamento poco a poco hacia la sangre.", "ventajas": "Mantienen el efecto constante durante 1 o varios días sin tener que tomar pastillas.", "regla": "Cambiar el lugar donde se pega cada parche nuevo y nunca cortarlo con tijeras.", "warn": false}];
+    const cmpA = document.getElementById("cmpSelectA");
+    const cmpB = document.getElementById("cmpSelectB");
+    const cmpOut = document.getElementById("compareOutput");
+
+    function renderFormasComparison() {
+      const a = FORMAS_DB.find(x => x.id === cmpA.value);
+      const b = FORMAS_DB.find(x => x.id === cmpB.value);
+      if (!a || !b) { cmpOut.innerHTML = ""; return; }
+      cmpOut.innerHTML = `
+        <div class="compare-table-wrap">
+          <table class="cmp-table">
+            <thead>
+              <tr>
+                <th>Aspecto</th>
+                <th>${a.nombre}</th>
+                <th>${b.nombre}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Clasificación física</strong></td><td>${a.badge}</td><td>${b.badge}</td></tr>
+              <tr><td><strong>Definición farmacéutica</strong></td><td>${a.descripcion}</td><td>${b.descripcion}</td></tr>
+              <tr><td><strong>Ventajas galénicas</strong></td><td>${a.ventajas}</td><td>${b.ventajas}</td></tr>
+              <tr><td><strong>Consideración técnica y conservación</strong></td><td>${a.regla}</td><td>${b.regla}</td></tr>
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    cmpA.addEventListener("change", renderFormasComparison);
+    cmpB.addEventListener("change", renderFormasComparison);
+    document.getElementById("clearCompareBtn").addEventListener("click", () => {
+      cmpA.value = ""; cmpB.value = ""; cmpOut.innerHTML = "";
+    });
+  </script>
+
+  <script>
+    (function() {
+      const selector = document.getElementById("groupSelector");
+      const collapseAllBtn = document.getElementById("collapseAllBtn");
+      const expandAllBtn = document.getElementById("expandAllBtn");
+      const cards = Array.from(document.querySelectorAll(".acc-card"));
+
+      function setCardOpen(card, open) {
+        card.classList.toggle("is-open", open);
+        const pill = card.querySelector(".acc-toggle-pill");
+        if (pill) pill.textContent = open ? "− Guardar" : "+ Ver";
+      }
+
+      cards.forEach(card => {
+        const header = card.querySelector(".acc-header");
+        if (header) {
+          header.addEventListener("click", () => {
+            const willOpen = !card.classList.contains("is-open");
+            setCardOpen(card, willOpen);
+          });
+        }
+      });
+
+      if (selector) {
+        selector.addEventListener("change", () => {
+          const val = selector.value;
+          if (val === "none") {
+            cards.forEach(c => {
+              c.style.display = "block";
+              setCardOpen(c, false);
+            });
+          } else if (val === "all") {
+            cards.forEach(c => {
+              c.style.display = "block";
+              setCardOpen(c, true);
+            });
+          } else {
+            cards.forEach(c => {
+              const matchId = c.dataset.id === val;
+              const matchCat = c.dataset.cat === val;
+              if (matchId || matchCat) {
+                c.style.display = "block";
+                setCardOpen(c, true);
+              } else {
+                c.style.display = "none";
+                setCardOpen(c, false);
+              }
+            });
+          }
+        });
+      }
+
+      if (collapseAllBtn) {
+        collapseAllBtn.addEventListener("click", () => {
+          if (selector) selector.value = "none";
+          cards.forEach(c => {
+            c.style.display = "block";
+            setCardOpen(c, false);
+          });
+        });
+      }
+
+      if (expandAllBtn) {
+        expandAllBtn.addEventListener("click", () => {
+          if (selector) selector.value = "all";
+          cards.forEach(c => {
+            c.style.display = "block";
+            setCardOpen(c, true);
+          });
+        });
+      }
+    })();
+  </script>
+
+  <footer>
+    <p><strong>FarmaGuía</strong> — Guía práctica y sencilla sobre medicamentos y farmacia.</p>
+    <p style="margin-top:4px; font-size:0.8rem;">Información educativa de consulta rápida. Ante cualquier duda médica, consulta siempre con un profesional de la salud.</p>
+  </footer>
+</body>
+</html>

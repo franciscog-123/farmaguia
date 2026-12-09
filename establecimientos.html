@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tipos de Establecimientos | FarmaGuía</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --primary: #0f4c81;
+      --primary-dark: #093358;
+      --primary-light: #e6f0fa;
+      --accent: #0d9488;
+      --accent-light: #e6f7f5;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --warning: #d97706;
+      --warning-bg: #fffbeb;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --shadow-sm: 0 2px 8px rgba(15, 76, 129, 0.06);
+      --shadow-md: 0 10px 28px rgba(15, 76, 129, 0.09);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      color: #0f172a;
+      line-height: 1.25;
+    }
+
+    /* Barra de navegación */
+    .navbar {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--primary);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 1.12rem;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.15rem;
+      box-shadow: 0 4px 10px rgba(13, 148, 136, 0.25);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 0.87rem;
+      font-weight: 600;
+      padding: 7px 11px;
+      border-radius: 9px;
+      transition: all 0.2s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .nav-links a.active {
+      color: #fff;
+      background: var(--primary);
+    }
+
+    /* Contenedor */
+    .container {
+      max-width: 1160px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 26px 20px 56px;
+      flex: 1;
+    }
+
+    /* Cabecera */
+    .page-header {
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 55%, var(--accent) 100%);
+      color: #fff;
+      border-radius: 20px;
+      padding: 30px 28px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .page-header::after {
+      content: "+";
+      position: absolute;
+      right: 26px;
+      top: -18px;
+      font-size: 10.5rem;
+      font-weight: 800;
+      color: rgba(255, 255, 255, 0.07);
+      pointer-events: none;
+      line-height: 1;
+    }
+
+    .breadcrumb {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      color: #f0f9ff;
+    }
+
+    .breadcrumb a { color: #fff; text-decoration: none; font-weight: 600; }
+    .page-header h1 { color: #fff; font-size: clamp(1.5rem, 3.2vw, 2.2rem); margin-bottom: 8px; }
+    .page-header p { color: rgba(255, 255, 255, 0.93); max-width: 750px; font-size: 0.98rem; }
+
+    /* Filtro de selección inicial */
+    .selector-panel {
+      background: var(--surface);
+      border: 1.5px solid #cbd5e1;
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 22px;
+    }
+
+    .selector-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .selector-label {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .selector-hint {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+    }
+
+    .selector-controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .select-box {
+      flex: 1;
+      min-width: 240px;
+      padding: 11px 14px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+      outline: none;
+      cursor: pointer;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .select-box:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.12);
+      background: #fff;
+    }
+
+    .btn-soft {
+      padding: 10px 15px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-soft:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .btn-primary-sm {
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .btn-primary-sm:hover { opacity: 0.92; }
+
+    /* Tarjetas guardadas por defecto */
+    .accordion-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 16px;
+      align-items: start;
+    }
+
+    .acc-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .acc-card.is-open {
+      border-color: var(--primary);
+      box-shadow: var(--shadow-md);
+    }
+
+    .acc-header {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 18px 20px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: inherit;
+      transition: background 0.18s;
+    }
+
+    .acc-header:hover { background: var(--surface-soft); }
+
+    .acc-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .acc-title-wrap h3 {
+      font-size: 1.06rem;
+      color: #0f172a;
+    }
+
+    .acc-toggle-pill {
+      flex-shrink: 0;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--primary-light);
+      color: var(--primary);
+      transition: all 0.2s;
+    }
+
+    .acc-card.is-open .acc-toggle-pill {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .acc-body {
+      display: none;
+      padding: 0 20px 20px;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      flex-direction: column;
+      gap: 11px;
+      animation: fadeSlide 0.22s ease;
+    }
+
+    .acc-card.is-open .acc-body { display: flex; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 7px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      width: fit-content;
+    }
+
+    .badge-blue { background: var(--primary-light); color: var(--primary); }
+    .badge-teal { background: var(--accent-light); color: var(--accent); }
+    .badge-amber { background: var(--warning-bg); color: var(--warning); }
+    .badge-red { background: var(--danger-bg); color: var(--danger); }
+    .badge-green { background: var(--success-bg); color: var(--success); }
+
+    .info-row { font-size: 0.93rem; color: var(--text); }
+    .info-row strong { color: #0f172a; }
+
+    .alert-tip {
+      margin-top: 4px;
+      background: #f8fafc;
+      border-left: 3.5px solid var(--accent);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      color: #334155;
+    }
+
+    .alert-tip.warn {
+      background: #fffbeb;
+      border-left-color: var(--warning);
+      color: #78350f;
+    }
+
+    /* Cuadro Comparador al final */
+    .compare-section {
+      margin-top: 32px;
+      background: var(--surface);
+      border: 1.5px solid #cbd5e1;
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .compare-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .compare-selectors {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .vs-badge {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 6px 11px;
+      border-radius: 999px;
+      text-align: center;
+    }
+
+    .compare-table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    table.cmp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.91rem;
+      text-align: left;
+    }
+
+    table.cmp-table th {
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 14px;
+      font-weight: 700;
+    }
+
+    table.cmp-table th:first-child {
+      background: var(--primary-dark);
+      width: 22%;
+    }
+
+    table.cmp-table td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    table.cmp-table tr:nth-child(even) td {
+      background: var(--surface-soft);
+    }
+
+    footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 20px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 720px) {
+      .compare-selectors { grid-template-columns: 1fr; }
+      .vs-badge { width: fit-content; margin: 0 auto; }
+      .accordion-grid { grid-template-columns: 1fr; }
+      .page-header { padding: 24px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon">+</span>
+        <span>FarmaGuía</span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html" class="">Inicio</a>
+        <a href="buscador.html" class="">Buscador</a>
+        <a href="familias.html" class="">Familias</a>
+        <a href="establecimientos.html" class="active">Establecimientos</a>
+        <a href="formas.html" class="">Formas</a>
+        <a href="vias.html" class="">Vías</a>
+        <a href="vencimiento.html" class="">Vencimiento</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-header">
+      <div class="breadcrumb"><a href="index.html">Inicio</a> / Módulo 03</div>
+      <h1>Tipos de Establecimientos Farmacéuticos</h1>
+      <p>
+        Elige un establecimiento en el filtro de abajo para ver qué función cumple y si atiende directo al público.
+        Al final puedes comparar dos establecimientos.
+      </p>
+    </section>
+
+    <section class="selector-panel">
+      <div class="selector-top">
+        <span class="selector-label">Filtro de Selección de Establecimientos</span>
+        <span class="selector-hint">Las fichas inician guardadas; selecciona una para verla</span>
+      </div>
+      <div class="selector-controls">
+        <select id="groupSelector" class="select-box">
+          <option value="none">-- Establecimientos guardados (elige uno para abrir) --</option>
+          <option value="est-comunitaria">1. Farmacia Comunitaria (De barrio o ciudad)</option>
+<option value="est-hospitalaria">2. Farmacia Hospitalaria</option>
+<option value="est-drogueria">3. Droguería</option>
+<option value="est-laboratorio">4. Laboratorio Farmacéutico</option>
+<option value="est-representacion">5. Casa de Representación</option>
+<option value="est-magistral">6. Farmacia Magistral</option>
+<option value="est-expendio">7. Expendio de Medicinas / Botiquín Autorizado</option>
+          <option value="all">Ver todos los establecimientos desplegados</option>
+        </select>
+        <button type="button" class="btn-soft" id="collapseAllBtn">Guardar todo</button>
+        <button type="button" class="btn-soft" id="expandAllBtn">Ver todo</button>
+      </div>
+    </section>
+
+    <div class="accordion-grid">
+      
+      <article class="acc-card" data-id="est-comunitaria">
+        <button type="button" class="acc-header">
+          <div class="acc-title-wrap">
+            <span class="badge badge-blue">Atención al Público</span>
+            <h3>1. Farmacia Comunitaria (De barrio o ciudad)</h3>
+          </div>
+          <span class="acc-toggle-pill">+ Ver</span>
+        </button>
+        <div class="acc-body">
+          <p class="info-row"><strong>Función principal:</strong> Guardar y vender directamente al público medicamentos, productos de higiene y cuidado personal.</p>
+          <p class="info-row"><strong>Dispensación al público:</strong> Sí, vende directamente a cualquier persona (pidiendo récipe médico cuando el remedio lo requiere).</p>
+          <p class="info-row"><strong>Dirección técnica / Regencia:</strong> Siempre debe estar supervisada por un Farmacéutico titulado.</p>
+          <p class="info-row"><strong>Operaciones y control sanitario:</strong> Orientar al paciente sobre cómo tomar su tratamiento, controlar medicamentos delicados y cubrir turnos de guardia.</p>
+          <div class="alert-tip">Es la farmacia a la que acudimos normalmente cuando tenemos una receta o necesitamos un remedio.</div>
+        </div>
+      </article>
+    
+      <article class="acc-card" data-id="est-hospitalaria">
+        <button type="button" class="acc-header">
+          <div class="acc-title-wrap">
+            <span class="badge badge-teal">Dentro de Clínicas y Hospitales</span>
+            <h3>2. Farmacia Hospitalaria</h3>
+          </div>
+          <span class="acc-toggle-pill">+ Ver</span>
+        </button>
+        <div class="acc-body">
+          <p class="info-row"><strong>Función principal:</strong> Preparar y entregar las medicinas que necesitan los pacientes internados o atendidos dentro de un hospital o clínica.</p>
+          <p class="info-row"><strong>Dispensación al público:</strong> No vende a personas de la calle; atiende solo a los pacientes del hospital.</p>
+          <p class="info-row"><strong>Dirección técnica / Regencia:</strong> Dirigida por un Farmacéutico especialista en hospital.</p>
+          <p class="info-row"><strong>Operaciones y control sanitario:</strong> Separar las dosis exactas del día para cada paciente hospitalizado y preparar sueros o mezclas especiales.</p>
+          <div class="alert-tip">Trabaja de la mano con los médicos y enfermeras que cuidan al paciente internado.</div>
+        </div>
+      </article>
+    
+      <article class="acc-card" data-id="est-drogueria">
+        <button type="button" class="acc-header">
+          <div class="acc-title-wrap">
+            <span class="badge badge-amber">Almacén Mayorista</span>
+            <h3>3. Droguería</h3>
+          </div>
+          <span class="acc-toggle-pill">+ Ver</span>
+        </button>
+        <div class="acc-body">
+          <p class="info-row"><strong>Función principal:</strong> Comprar grandes cantidades de medicamentos a los fabricantes y distribuirlos al por mayor a farmacias y clínicas.</p>
+          <p class="info-row"><strong>Dispensación al público:</strong> No (tiene prohibido vender por caja individual al público).</p>
+          <p class="info-row"><strong>Dirección técnica / Regencia:</strong> Supervisada por un Farmacéutico.</p>
+          <p class="info-row"><strong>Operaciones y control sanitario:</strong> Almacenes grandes con control de temperatura, humedad y camiones refrigerados.</p>
+          <div class="alert-tip">Es el puente que abastece todos los días a las farmacias para que no falten medicinas.</div>
+        </div>
+      </article>
+    
+      <article class="acc-card" data-id="est-laboratorio">
+        <button type="button" class="acc-header">
+          <div class="acc-title-wrap">
+            <span class="badge badge-blue">Fábrica de Medicamentos</span>
+            <h3>4. Laboratorio Farmacéutico</h3>
+          </div>
+          <span class="acc-toggle-pill">+ Ver</span>
+        </button>
+        <div class="acc-body">
+          <p class="info-row"><strong>Función principal:</strong> Investigar, fabricar, probar la calidad y empacar los medicamentos en cajas o frascos.</p>
+          <p class="info-row"><strong>Dispensación al público:</strong> No (entrega su producción a droguerías y hospitales).</p>
+          <p class="info-row"><strong>Dirección técnica / Regencia:</strong> Dirigido por un Director Técnico Farmacéutico.</p>
+          <p class="info-row"><strong>Operaciones y control sanitario:</strong> Seguir reglas muy estrictas de limpieza y calidad para que cada pastilla tenga la dosis exacta.</p>
+          <div class="alert-tip">Es el lugar donde nacen y se fabrican las medicinas antes de llegar a las droguerías.</div>
+        </div>
+      </article>
+    
+      <article class="acc-card" data-id="est-representacion">
+        <button type="button" class="acc-header">
+          <div class="acc-title-wrap">
+            <span class="badge badge-teal">Importación</span>
+            <h3>5. Casa de Representación</h3>
+          </div>
+          <span class="acc-toggle-pill">+ Ver</span>
+        </button>
+        <div class="acc-body">
+          <p class="info-row"><strong>Función principal:</strong> Traer al país (importar), guardar y dar a conocer medicamentos fabricados por laboratorios extranjeros.</p>
+          <p class="info-row"><strong>Dispensación al público:</strong> No (solo distribuye al por mayor a droguerías e instituciones).</p>
+          <p class="info-row"><strong>Dirección técnica / Regencia:</strong> Supervisada por un Farmacéutico.</p>
+          <p class="info-row"><strong>Operaciones y control sanitario:</strong> Gestionar permisos sanitarios legales e informar a los médicos sobre nuevos tratamientos.</p>
+          <div class="alert-tip">Permite que lleguen de forma legal y segura medicinas fabricadas en otros países.</div>
+        </div>
+      </article>
+    
+      <article class="acc-card" data-id="est-magistral">
+        <button type="button" class="acc-header">
+          <div class="acc-title-wrap">
+            <span class="badge badge-green">Preparados Personalizados</span>
+            <h3>6. Farmacia Magistral</h3>
+          </div>
+          <span class="acc-toggle-pill">+ Ver</span>
+        </button>
+        <div class="acc-body">
+          <p class="info-row"><strong>Función principal:</strong> Preparar cremas, cápsulas o jarabes hechos a la medida para una persona específica según la receta de su médico.</p>
+          <p class="info-row"><strong>Dispensación al público:</strong> Sí, presentando la receta personalizada del médico.</p>
+          <p class="info-row"><strong>Dirección técnica / Regencia:</strong> Dirigida por un Farmacéutico especialista en fórmulas.</p>
+          <p class="info-row"><strong>Operaciones y control sanitario:</strong> Pesar con precisión cada ingrediente para preparar una dosis especial (por ejemplo, para bebés o pieles sensibles).</p>
+          <div class="alert-tip">Muy útil cuando alguien necesita una dosis que no viene fabricada en las cajas comerciales.</div>
+        </div>
+      </article>
+    
+      <article class="acc-card" data-id="est-expendio">
+        <button type="button" class="acc-header">
+          <div class="acc-title-wrap">
+            <span class="badge badge-amber">Pueblos Alejados</span>
+            <h3>7. Expendio de Medicinas / Botiquín Autorizado</h3>
+          </div>
+          <span class="acc-toggle-pill">+ Ver</span>
+        </button>
+        <div class="acc-body">
+          <p class="info-row"><strong>Función principal:</strong> Puesto autorizado en zonas rurales o pueblos lejanos donde todavía no existe una farmacia formal.</p>
+          <p class="info-row"><strong>Dispensación al público:</strong> Sí, pero solo vende una lista básica de medicinas esenciales y de venta libre.</p>
+          <p class="info-row"><strong>Dirección técnica / Regencia:</strong> Revisado periódicamente por las autoridades de salud.</p>
+          <p class="info-row"><strong>Operaciones y control sanitario:</strong> No tiene permitido vender medicamentos controlados ni preparar fórmulas.</p>
+          <div class="alert-tip">Ayuda a que las comunidades apartadas tengan acceso a remedios básicos.</div>
+        </div>
+      </article>
+    
+    </div>
+
+    <section class="compare-section">
+      <div class="compare-header">
+        <div>
+          <h2 style="font-size:1.18rem;">Comparador de Establecimientos</h2>
+          <p style="font-size:0.88rem; color:var(--text-muted);">Elige dos establecimientos para comparar sus diferencias.</p>
+        </div>
+        <button type="button" class="btn-soft" id="clearCompareBtn">Ocultar comparación</button>
+      </div>
+      <div class="compare-selectors">
+        <select id="cmpSelectA" class="select-box">
+          <option value="">-- Selecciona Establecimiento A --</option>
+          <option value="est-comunitaria">1. Farmacia Comunitaria (De barrio o ciudad)</option>
+<option value="est-hospitalaria">2. Farmacia Hospitalaria</option>
+<option value="est-drogueria">3. Droguería</option>
+<option value="est-laboratorio">4. Laboratorio Farmacéutico</option>
+<option value="est-representacion">5. Casa de Representación</option>
+<option value="est-magistral">6. Farmacia Magistral</option>
+<option value="est-expendio">7. Expendio de Medicinas / Botiquín Autorizado</option>
+        </select>
+        <span class="vs-badge">VS</span>
+        <select id="cmpSelectB" class="select-box">
+          <option value="">-- Selecciona Establecimiento B --</option>
+          <option value="est-comunitaria">1. Farmacia Comunitaria (De barrio o ciudad)</option>
+<option value="est-hospitalaria">2. Farmacia Hospitalaria</option>
+<option value="est-drogueria">3. Droguería</option>
+<option value="est-laboratorio">4. Laboratorio Farmacéutico</option>
+<option value="est-representacion">5. Casa de Representación</option>
+<option value="est-magistral">6. Farmacia Magistral</option>
+<option value="est-expendio">7. Expendio de Medicinas / Botiquín Autorizado</option>
+        </select>
+      </div>
+      <div id="compareOutput"></div>
+    </section>
+  </main>
+
+  <script>
+    const ESTAB_DB = [{"id": "est-comunitaria", "badge": "Atención al Público", "badgeClass": "badge-blue", "nombre": "1. Farmacia Comunitaria (De barrio o ciudad)", "funcion": "Guardar y vender directamente al público medicamentos, productos de higiene y cuidado personal.", "ventaPublico": "Sí, vende directamente a cualquier persona (pidiendo récipe médico cuando el remedio lo requiere).", "regencia": "Siempre debe estar supervisada por un Farmacéutico titulado.", "operaciones": "Orientar al paciente sobre cómo tomar su tratamiento, controlar medicamentos delicados y cubrir turnos de guardia.", "tip": "Es la farmacia a la que acudimos normalmente cuando tenemos una receta o necesitamos un remedio."}, {"id": "est-hospitalaria", "badge": "Dentro de Clínicas y Hospitales", "badgeClass": "badge-teal", "nombre": "2. Farmacia Hospitalaria", "funcion": "Preparar y entregar las medicinas que necesitan los pacientes internados o atendidos dentro de un hospital o clínica.", "ventaPublico": "No vende a personas de la calle; atiende solo a los pacientes del hospital.", "regencia": "Dirigida por un Farmacéutico especialista en hospital.", "operaciones": "Separar las dosis exactas del día para cada paciente hospitalizado y preparar sueros o mezclas especiales.", "tip": "Trabaja de la mano con los médicos y enfermeras que cuidan al paciente internado."}, {"id": "est-drogueria", "badge": "Almacén Mayorista", "badgeClass": "badge-amber", "nombre": "3. Droguería", "funcion": "Comprar grandes cantidades de medicamentos a los fabricantes y distribuirlos al por mayor a farmacias y clínicas.", "ventaPublico": "No (tiene prohibido vender por caja individual al público).", "regencia": "Supervisada por un Farmacéutico.", "operaciones": "Almacenes grandes con control de temperatura, humedad y camiones refrigerados.", "tip": "Es el puente que abastece todos los días a las farmacias para que no falten medicinas."}, {"id": "est-laboratorio", "badge": "Fábrica de Medicamentos", "badgeClass": "badge-blue", "nombre": "4. Laboratorio Farmacéutico", "funcion": "Investigar, fabricar, probar la calidad y empacar los medicamentos en cajas o frascos.", "ventaPublico": "No (entrega su producción a droguerías y hospitales).", "regencia": "Dirigido por un Director Técnico Farmacéutico.", "operaciones": "Seguir reglas muy estrictas de limpieza y calidad para que cada pastilla tenga la dosis exacta.", "tip": "Es el lugar donde nacen y se fabrican las medicinas antes de llegar a las droguerías."}, {"id": "est-representacion", "badge": "Importación", "badgeClass": "badge-teal", "nombre": "5. Casa de Representación", "funcion": "Traer al país (importar), guardar y dar a conocer medicamentos fabricados por laboratorios extranjeros.", "ventaPublico": "No (solo distribuye al por mayor a droguerías e instituciones).", "regencia": "Supervisada por un Farmacéutico.", "operaciones": "Gestionar permisos sanitarios legales e informar a los médicos sobre nuevos tratamientos.", "tip": "Permite que lleguen de forma legal y segura medicinas fabricadas en otros países."}, {"id": "est-magistral", "badge": "Preparados Personalizados", "badgeClass": "badge-green", "nombre": "6. Farmacia Magistral", "funcion": "Preparar cremas, cápsulas o jarabes hechos a la medida para una persona específica según la receta de su médico.", "ventaPublico": "Sí, presentando la receta personalizada del médico.", "regencia": "Dirigida por un Farmacéutico especialista en fórmulas.", "operaciones": "Pesar con precisión cada ingrediente para preparar una dosis especial (por ejemplo, para bebés o pieles sensibles).", "tip": "Muy útil cuando alguien necesita una dosis que no viene fabricada en las cajas comerciales."}, {"id": "est-expendio", "badge": "Pueblos Alejados", "badgeClass": "badge-amber", "nombre": "7. Expendio de Medicinas / Botiquín Autorizado", "funcion": "Puesto autorizado en zonas rurales o pueblos lejanos donde todavía no existe una farmacia formal.", "ventaPublico": "Sí, pero solo vende una lista básica de medicinas esenciales y de venta libre.", "regencia": "Revisado periódicamente por las autoridades de salud.", "operaciones": "No tiene permitido vender medicamentos controlados ni preparar fórmulas.", "tip": "Ayuda a que las comunidades apartadas tengan acceso a remedios básicos."}];
+    const cmpA = document.getElementById("cmpSelectA");
+    const cmpB = document.getElementById("cmpSelectB");
+    const cmpOut = document.getElementById("compareOutput");
+
+    function renderEstComparison() {
+      const a = ESTAB_DB.find(x => x.id === cmpA.value);
+      const b = ESTAB_DB.find(x => x.id === cmpB.value);
+      if (!a || !b) { cmpOut.innerHTML = ""; return; }
+      cmpOut.innerHTML = `
+        <div class="compare-table-wrap">
+          <table class="cmp-table">
+            <thead>
+              <tr>
+                <th>Aspecto</th>
+                <th>${a.nombre}</th>
+                <th>${b.nombre}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Clasificación sanitaria</strong></td><td>${a.badge}</td><td>${b.badge}</td></tr>
+              <tr><td><strong>Función principal</strong></td><td>${a.funcion}</td><td>${b.funcion}</td></tr>
+              <tr><td><strong>Dispensación al público</strong></td><td>${a.ventaPublico}</td><td>${b.ventaPublico}</td></tr>
+              <tr><td><strong>Dirección técnica / Regencia</strong></td><td>${a.regencia}</td><td>${b.regencia}</td></tr>
+              <tr><td><strong>Operaciones y control sanitario</strong></td><td>${a.operaciones}</td><td>${b.operaciones}</td></tr>
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    cmpA.addEventListener("change", renderEstComparison);
+    cmpB.addEventListener("change", renderEstComparison);
+    document.getElementById("clearCompareBtn").addEventListener("click", () => {
+      cmpA.value = ""; cmpB.value = ""; cmpOut.innerHTML = "";
+    });
+  </script>
+
+  <script>
+    (function() {
+      const selector = document.getElementById("groupSelector");
+      const collapseAllBtn = document.getElementById("collapseAllBtn");
+      const expandAllBtn = document.getElementById("expandAllBtn");
+      const cards = Array.from(document.querySelectorAll(".acc-card"));
+
+      function setCardOpen(card, open) {
+        card.classList.toggle("is-open", open);
+        const pill = card.querySelector(".acc-toggle-pill");
+        if (pill) pill.textContent = open ? "− Guardar" : "+ Ver";
+      }
+
+      cards.forEach(card => {
+        const header = card.querySelector(".acc-header");
+        if (header) {
+          header.addEventListener("click", () => {
+            const willOpen = !card.classList.contains("is-open");
+            setCardOpen(card, willOpen);
+          });
+        }
+      });
+
+      if (selector) {
+        selector.addEventListener("change", () => {
+          const val = selector.value;
+          if (val === "none") {
+            cards.forEach(c => {
+              c.style.display = "block";
+              setCardOpen(c, false);
+            });
+          } else if (val === "all") {
+            cards.forEach(c => {
+              c.style.display = "block";
+              setCardOpen(c, true);
+            });
+          } else {
+            cards.forEach(c => {
+              const matchId = c.dataset.id === val;
+              const matchCat = c.dataset.cat === val;
+              if (matchId || matchCat) {
+                c.style.display = "block";
+                setCardOpen(c, true);
+              } else {
+                c.style.display = "none";
+                setCardOpen(c, false);
+              }
+            });
+          }
+        });
+      }
+
+      if (collapseAllBtn) {
+        collapseAllBtn.addEventListener("click", () => {
+          if (selector) selector.value = "none";
+          cards.forEach(c => {
+            c.style.display = "block";
+            setCardOpen(c, false);
+          });
+        });
+      }
+
+      if (expandAllBtn) {
+        expandAllBtn.addEventListener("click", () => {
+          if (selector) selector.value = "all";
+          cards.forEach(c => {
+            c.style.display = "block";
+            setCardOpen(c, true);
+          });
+        });
+      }
+    })();
+  </script>
+
+  <footer>
+    <p><strong>FarmaGuía</strong> — Guía práctica y sencilla sobre medicamentos y farmacia.</p>
+    <p style="margin-top:4px; font-size:0.8rem;">Información educativa de consulta rápida. Ante cualquier duda médica, consulta siempre con un profesional de la salud.</p>
+  </footer>
+</body>
+</html>
