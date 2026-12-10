@@ -1,1411 +1,869 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0f4c81" />
-  <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230f4c81'/%3E%3Cstop offset='100%25' stop-color='%230d9488'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M27 16h10v11h11v10H37v11H27V37H16V27h11z' fill='%23fff'/%3E%3C/svg%3E" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <script>
-    (function() {
-      try {
-        var savedTheme = localStorage.getItem('farmaguia_theme');
-        if (savedTheme === 'dark') {
-          document.documentElement.setAttribute('data-theme', 'dark');
-        }
-        var savedScale = localStorage.getItem('farmaguia_font_scale');
-        if (savedScale) {
-          document.documentElement.style.fontSize = savedScale + '%';
-        }
-      } catch (e) {}
-    })();
-  </script>
-  <title>Buscador de Medicamentos | FarmaGuía</title>
-  <style>
-    :root {
-      --bg: #f4f7fb;
-      --surface: #ffffff;
-      --surface-soft: #f8fafc;
-      --navbar-bg: rgba(255, 255, 255, 0.96);
-      --primary: #0f4c81;
-      --primary-dark: #093358;
-      --primary-light: #e6f0fa;
-      --btn-primary-bg: #0f4c81;
-      --accent: #0d9488;
-      --accent-light: #e6f7f5;
-      --heading: #0f172a;
-      --text: #1e293b;
-      --text-muted: #64748b;
-      --border: #e2e8f0;
-      --border-strong: #cbd5e1;
-      --danger: #dc2626;
-      --danger-bg: #fef2f2;
-      --warning: #d97706;
-      --warning-bg: #fffbeb;
-      --warn-text: #78350f;
-      --success: #059669;
-      --success-bg: #ecfdf5;
-      --shadow-sm: 0 2px 8px rgba(15, 76, 129, 0.06);
-      --shadow-md: 0 10px 28px rgba(15, 76, 129, 0.09);
-      --radius: 16px;
-    }
-
-    [data-theme="dark"] {
-      --bg: #0b1220;
-      --surface: #131c2e;
-      --surface-soft: #1a253b;
-      --navbar-bg: rgba(19, 28, 46, 0.96);
-      --primary: #38bdf8;
-      --primary-dark: #0c2d4d;
-      --primary-light: rgba(56, 189, 248, 0.14);
-      --btn-primary-bg: #0284c7;
-      --accent: #2dd4bf;
-      --accent-light: rgba(45, 212, 191, 0.14);
-      --heading: #f1f5f9;
-      --text: #e2e8f0;
-      --text-muted: #94a3b8;
-      --border: #263349;
-      --border-strong: #334460;
-      --danger: #f87171;
-      --danger-bg: rgba(220, 38, 38, 0.16);
-      --warning: #fbbf24;
-      --warning-bg: rgba(217, 119, 6, 0.16);
-      --warn-text: #fde68a;
-      --success: #34d399;
-      --success-bg: rgba(5, 150, 105, 0.16);
-      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
-      --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.38);
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      transition: background-color 0.22s ease, color 0.22s ease;
-    }
-
-    h1, h2, h3, h4 {
-      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
-      color: var(--heading);
-      line-height: 1.25;
-    }
-
-    /* Barra de navegación */
-    .navbar {
-      background: var(--navbar-bg);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 120;
-    }
-
-    .nav-inner {
-      max-width: 1160px;
-      margin: 0 auto;
-      padding: 12px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      position: relative;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      text-decoration: none;
-      color: var(--primary);
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-weight: 800;
-      font-size: 1.12rem;
-      flex-shrink: 0;
-    }
-
-    .brand-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #0f4c81, #0d9488);
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 1.15rem;
-      box-shadow: 0 4px 10px rgba(13, 148, 136, 0.25);
-    }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      flex-wrap: wrap;
-    }
-
-    .nav-links a {
-      text-decoration: none;
-      color: var(--text-muted);
-      font-size: 0.86rem;
-      font-weight: 600;
-      padding: 7px 10px;
-      border-radius: 9px;
-      transition: all 0.2s ease;
-    }
-
-    .nav-links a:hover {
-      color: var(--primary);
-      background: var(--primary-light);
-    }
-
-    .nav-links a.active {
-      color: #fff;
-      background: var(--btn-primary-bg);
-    }
-
-    /* Botón Menú desplegable (☰) */
-    .menu-toggle-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 13px;
-      border-radius: 10px;
-      border: 1.5px solid var(--border-strong);
-      background: var(--surface);
-      color: var(--heading);
-      font-family: inherit;
-      font-size: 0.88rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      flex-shrink: 0;
-    }
-
-    .menu-toggle-btn:hover,
-    .menu-toggle-btn[aria-expanded="true"] {
-      border-color: var(--primary);
-      background: var(--primary-light);
-      color: var(--primary);
-    }
-
-    .hamburger-symbol {
-      font-size: 1.15rem;
-      line-height: 1;
-      font-weight: 700;
-    }
-
-    .dropdown-drawer {
-      display: none;
-      position: absolute;
-      right: 20px;
-      top: calc(100% + 8px);
-      width: min(350px, calc(100vw - 32px));
-      background: var(--surface);
-      border: 1.5px solid var(--border-strong);
-      border-radius: 16px;
-      box-shadow: var(--shadow-md);
-      padding: 16px;
-      z-index: 200;
-      flex-direction: column;
-      gap: 14px;
-      animation: fadeSlide 0.18s ease;
-    }
-
-    .dropdown-drawer.open {
-      display: flex;
-    }
-
-    .drawer-section {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .drawer-section + .drawer-section {
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-    }
-
-    .drawer-title {
-      font-size: 0.75rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-muted);
-    }
-
-    .drawer-nav-grid {
-      display: none;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-    }
-
-    .drawer-nav-grid a {
-      text-decoration: none;
-      color: var(--text);
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      padding: 8px 10px;
-      border-radius: 9px;
-      font-size: 0.84rem;
-      font-weight: 600;
-      transition: all 0.18s;
-    }
-
-    .drawer-nav-grid a:hover {
-      border-color: var(--primary);
-      color: var(--primary);
-    }
-
-    .drawer-nav-grid a.active {
-      background: var(--btn-primary-bg);
-      border-color: var(--btn-primary-bg);
-      color: #fff;
-    }
-
-    .drawer-action-btn {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1.5px solid var(--border);
-      background: var(--surface-soft);
-      color: var(--heading);
-      font-family: inherit;
-      font-size: 0.88rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      transition: all 0.18s;
-    }
-
-    .drawer-action-btn:hover {
-      border-color: var(--primary);
-      background: var(--primary-light);
-      color: var(--primary);
-    }
-
-    .font-scale-group {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-    }
-
-    .font-btn {
-      padding: 8px 6px;
-      border-radius: 9px;
-      border: 1.5px solid var(--border);
-      background: var(--surface-soft);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 0.85rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.18s;
-    }
-
-    .font-btn:hover {
-      border-color: var(--primary);
-      color: var(--primary);
-    }
-
-    .font-btn.active {
-      background: var(--btn-primary-bg);
-      border-color: var(--btn-primary-bg);
-      color: #fff;
-    }
-
-    .offline-pill {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 7px 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    /* Modal Glosario de Siglas */
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(9, 17, 34, 0.65);
-      backdrop-filter: blur(4px);
-      z-index: 300;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-card {
-      background: var(--surface);
-      border: 1.5px solid var(--border-strong);
-      border-radius: 18px;
-      width: 100%;
-      max-width: 680px;
-      max-height: 85vh;
-      display: flex;
-      flex-direction: column;
-      box-shadow: var(--shadow-md);
-      overflow: hidden;
-      animation: fadeSlide 0.2s ease;
-    }
-
-    .modal-header {
-      padding: 18px 20px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .modal-close-btn {
-      padding: 6px 12px;
-      border-radius: 9px;
-      border: 1.5px solid var(--border);
-      background: var(--surface-soft);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 0.85rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .modal-close-btn:hover {
-      border-color: var(--danger);
-      color: var(--danger);
-    }
-
-    .modal-search-bar {
-      padding: 12px 20px;
-      background: var(--surface-soft);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .modal-search-input {
-      width: 100%;
-      padding: 10px 14px;
-      border-radius: 10px;
-      border: 1.5px solid var(--border-strong);
-      background: var(--surface);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 0.92rem;
-      outline: none;
-    }
-
-    .modal-search-input:focus {
-      border-color: var(--primary);
-    }
-
-    .modal-body {
-      padding: 16px 20px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .glossary-item {
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--accent);
-      border-radius: 10px;
-      padding: 10px 14px;
-    }
-
-    .glossary-item h4 {
-      font-size: 0.96rem;
-      color: var(--primary);
-      margin-bottom: 2px;
-    }
-
-    .glossary-item p {
-      font-size: 0.87rem;
-      color: var(--text);
-    }
-
-    /* Contenedor */
-    .container {
-      max-width: 1160px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 26px 20px 56px;
-      flex: 1;
-    }
-
-    /* Cabecera */
-    .page-header {
-      background: linear-gradient(135deg, #093358 0%, #0f4c81 55%, #0d9488 100%);
-      color: #fff;
-      border-radius: 20px;
-      padding: 30px 28px;
-      margin-bottom: 22px;
-      box-shadow: var(--shadow-md);
-      position: relative;
-      overflow: hidden;
-    }
-
-    .page-header::after {
-      content: "+";
-      position: absolute;
-      right: 26px;
-      top: -18px;
-      font-size: 10.5rem;
-      font-weight: 800;
-      color: rgba(255, 255, 255, 0.07);
-      pointer-events: none;
-      line-height: 1;
-    }
-
-    .breadcrumb {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.8rem;
-      background: rgba(255, 255, 255, 0.16);
-      padding: 4px 12px;
-      border-radius: 999px;
-      margin-bottom: 10px;
-      color: #f0f9ff;
-    }
-
-    .breadcrumb a { color: #fff; text-decoration: none; font-weight: 600; }
-    .page-header h1 { color: #fff; font-size: clamp(1.5rem, 3.2vw, 2.2rem); margin-bottom: 8px; }
-    .page-header p { color: rgba(255, 255, 255, 0.93); max-width: 750px; font-size: 0.98rem; }
-
-    /* Filtro de selección inicial */
-    .selector-panel {
-      background: var(--surface);
-      border: 1.5px solid var(--border-strong);
-      border-radius: var(--radius);
-      padding: 18px 20px;
-      box-shadow: var(--shadow-sm);
-      margin-bottom: 22px;
-    }
-
-    .selector-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
-    }
-
-    .selector-label {
-      font-size: 0.94rem;
-      font-weight: 700;
-      color: var(--primary);
-    }
-
-    .selector-hint {
-      font-size: 0.83rem;
-      color: var(--text-muted);
-    }
-
-    .selector-controls {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-
-    .select-box {
-      flex: 1;
-      min-width: 220px;
-      padding: 11px 14px;
-      border-radius: 11px;
-      border: 1.5px solid var(--border-strong);
-      background: var(--surface-soft);
-      font-family: inherit;
-      font-size: 0.95rem;
-      font-weight: 600;
-      color: var(--text);
-      outline: none;
-      cursor: pointer;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-
-    .select-box:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.14);
-      background: var(--surface);
-    }
-
-    .btn-soft {
-      padding: 10px 15px;
-      border-radius: 10px;
-      border: 1.5px solid var(--border-strong);
-      background: var(--surface);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 0.86rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-
-    .btn-soft:hover {
-      border-color: var(--primary);
-      color: var(--primary);
-      background: var(--primary-light);
-    }
-
-    .btn-primary-sm {
-      padding: 10px 16px;
-      border-radius: 10px;
-      border: none;
-      background: var(--btn-primary-bg);
-      color: #fff;
-      font-family: inherit;
-      font-size: 0.86rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: opacity 0.2s;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-
-    .btn-primary-sm:hover { opacity: 0.92; }
-
-    /* Tarjetas guardadas por defecto */
-    .accordion-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
-      gap: 16px;
-      align-items: start;
-    }
-
-    .acc-card {
-      background: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow-sm);
-      overflow: hidden;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-
-    .acc-card.is-open {
-      border-color: var(--primary);
-      box-shadow: var(--shadow-md);
-    }
-
-    .acc-header {
-      width: 100%;
-      background: transparent;
-      border: none;
-      padding: 18px 20px;
-      text-align: left;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      font-family: inherit;
-      transition: background 0.18s;
-    }
-
-    .acc-header:hover { background: var(--surface-soft); }
-
-    .acc-title-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .acc-title-wrap h3 {
-      font-size: 1.06rem;
-      color: var(--heading);
-    }
-
-    .acc-toggle-pill {
-      flex-shrink: 0;
-      font-size: 0.8rem;
-      font-weight: 700;
-      padding: 6px 11px;
-      border-radius: 999px;
-      background: var(--primary-light);
-      color: var(--primary);
-      transition: all 0.2s;
-    }
-
-    .acc-card.is-open .acc-toggle-pill {
-      background: var(--btn-primary-bg);
-      color: #fff;
-    }
-
-    .acc-body {
-      display: none;
-      padding: 0 20px 20px;
-      border-top: 1px solid var(--border);
-      padding-top: 14px;
-      flex-direction: column;
-      gap: 11px;
-      animation: fadeSlide 0.22s ease;
-    }
-
-    .acc-card.is-open .acc-body { display: flex; }
-
-    @keyframes fadeSlide {
-      from { opacity: 0; transform: translateY(-4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 7px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-      width: fit-content;
-    }
-
-    .badge-blue { background: var(--primary-light); color: var(--primary); }
-    .badge-teal { background: var(--accent-light); color: var(--accent); }
-    .badge-amber { background: var(--warning-bg); color: var(--warning); }
-    .badge-red { background: var(--danger-bg); color: var(--danger); }
-    .badge-green { background: var(--success-bg); color: var(--success); }
-
-    .info-row { font-size: 0.93rem; color: var(--text); }
-    .info-row strong { color: var(--heading); }
-
-    .alert-tip {
-      margin-top: 4px;
-      background: var(--surface-soft);
-      border-left: 3.5px solid var(--accent);
-      padding: 10px 12px;
-      border-radius: 8px;
-      font-size: 0.88rem;
-      color: var(--text);
-    }
-
-    .alert-tip.warn {
-      background: var(--warning-bg);
-      border-left-color: var(--warning);
-      color: var(--warn-text);
-    }
-
-    .cross-links-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 4px;
-      padding-top: 10px;
-      border-top: 1px dashed var(--border);
-    }
-
-    .cross-link-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 0.81rem;
-      font-weight: 700;
-      text-decoration: none;
-      padding: 5px 11px;
-      border-radius: 999px;
-      background: var(--primary-light);
-      color: var(--primary);
-      border: 1px solid transparent;
-      transition: all 0.18s;
-    }
-
-    .cross-link-pill:hover {
-      border-color: var(--primary);
-      background: var(--surface);
-    }
-
-    .cross-link-pill.teal {
-      background: var(--accent-light);
-      color: var(--accent);
-    }
-
-    .cross-link-pill.teal:hover {
-      border-color: var(--accent);
-      background: var(--surface);
-    }
-
-    /* Cuadro Comparador al final */
-    .compare-section {
-      margin-top: 32px;
-      background: var(--surface);
-      border: 1.5px solid var(--border-strong);
-      border-radius: var(--radius);
-      padding: 24px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .compare-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .compare-selectors {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      gap: 12px;
-      align-items: center;
-      margin-bottom: 16px;
-    }
-
-    .vs-badge {
-      background: var(--primary-light);
-      color: var(--primary);
-      font-weight: 800;
-      font-size: 0.82rem;
-      padding: 6px 11px;
-      border-radius: 999px;
-      text-align: center;
-    }
-
-    .compare-table-wrap {
-      overflow-x: auto;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-    }
-
-    table.cmp-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.91rem;
-      text-align: left;
-    }
-
-    table.cmp-table th {
-      background: #0f4c81;
-      color: #fff;
-      padding: 12px 14px;
-      font-weight: 700;
-    }
-
-    table.cmp-table th:first-child {
-      background: #093358;
-      width: 22%;
-    }
-
-    table.cmp-table td {
-      padding: 11px 14px;
-      border-bottom: 1px solid var(--border);
-      vertical-align: top;
-    }
-
-    table.cmp-table tr:nth-child(even) td {
-      background: var(--surface-soft);
-    }
-
-    footer {
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-      padding: 20px;
-      text-align: center;
-      color: var(--text-muted);
-      font-size: 0.85rem;
-    }
-
-    @media (max-width: 860px) {
-      .nav-links { display: none; }
-      .drawer-nav-grid { display: grid; }
-    }
-
-    @media (max-width: 720px) {
-      .compare-selectors { grid-template-columns: 1fr; }
-      .vs-badge { width: fit-content; margin: 0 auto; }
-      .accordion-grid { grid-template-columns: 1fr; }
-      .page-header { padding: 24px 20px; }
-    }
-  </style>
-  <style>
-    .search-hero-card {
-      background: var(--surface);
-      border: 1.5px solid var(--accent);
-      border-radius: var(--radius);
-      padding: 24px;
-      box-shadow: var(--shadow-md);
-      margin-bottom: 24px;
-    }
-    .search-bar-wrap {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-top: 12px;
-    }
-    .search-big-input {
-      flex: 1;
-      min-width: 250px;
-      padding: 14px 16px;
-      border-radius: 12px;
-      border: 2px solid var(--border-strong);
-      background: var(--surface-soft);
-      font-family: inherit;
-      font-size: 1.02rem;
-      color: var(--text);
-      outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-    .search-big-input:focus {
-      border-color: var(--accent);
-      background: var(--surface);
-      box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.14);
-    }
-    .filter-sale-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 14px;
-      align-items: center;
-    }
-    .sale-filter-btn {
-      padding: 6px 13px;
-      border-radius: 999px;
-      border: 1.5px solid var(--border-strong);
-      background: var(--surface);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 0.83rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.18s;
-    }
-    .sale-filter-btn:hover {
-      border-color: var(--primary);
-      color: var(--primary);
-    }
-    .sale-filter-btn.active {
-      background: var(--btn-primary-bg);
-      border-color: var(--btn-primary-bg);
-      color: #fff;
-    }
-    .chips-wrap {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 12px;
-      align-items: center;
-    }
-    .chip-btn {
-      padding: 6px 13px;
-      border-radius: 999px;
-      border: 1px solid var(--border-strong);
-      background: var(--surface-soft);
-      color: var(--primary);
-      font-family: inherit;
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.18s;
-    }
-    .chip-btn:hover {
-      background: var(--accent-light);
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-    .results-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-    .med-card {
-      background: var(--surface);
-      border: 1.5px solid var(--border-strong);
-      border-left: 6px solid var(--accent);
-      border-radius: var(--radius);
-      padding: 22px;
-      box-shadow: var(--shadow-sm);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      animation: fadeSlide 0.2s ease;
-    }
-    .med-card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .med-card h3 {
-      font-size: 1.24rem;
-      color: var(--primary);
-    }
-    .med-alias {
-      font-size: 0.86rem;
-      color: var(--text-muted);
-      font-weight: 500;
-    }
-    .med-field {
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 0.95rem;
-    }
-    .med-field strong {
-      color: var(--primary);
-    }
-    .empty-prompt {
-      text-align: center;
-      background: var(--surface);
-      border: 1.5px dashed var(--border-strong);
-      border-radius: var(--radius);
-      padding: 36px 20px;
-      color: var(--text-muted);
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buscador de medicamentos · FarmaGuía</title>
+<meta name="description" content="Busca medicamentos comunes por nombre, marca, familia o indicación.">
+<meta name="theme-color" content="#0f4c81">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2040%2040%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27g%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%271%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%230f4c81%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%230d9488%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2740%27%20height%3D%2740%27%20rx%3D%2710%27%20fill%3D%27url%28%23g%29%27%2F%3E%3Cpath%20d%3D%27M17%209h6v8h8v6h-8v8h-6v-8H9v-6h8z%27%20fill%3D%27%23fff%27%2F%3E%3C%2Fsvg%3E">
+<script>(function(){try{var t=localStorage.getItem('farmaguia_theme');if(t==='dark'){document.documentElement.setAttribute('data-theme','dark');}var s=localStorage.getItem('farmaguia_font_scale');if(s){document.documentElement.style.fontSize=parseInt(s,10)+'%';}}catch(e){}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f7fb; --surface:#ffffff; --surface-soft:#f8fafc;
+  --primary:#0f4c81; --primary-dark:#093358; --btn-primary-bg:#0f4c81;
+  --accent:#0d9488; --heading:#0b2f52; --text:#1e293b; --text-muted:#64748b;
+  --border:#e2e8f0; --border-strong:#cbd5e1;
+  --primary-soft:#e8f1fa; --accent-soft:#e6f6f4;
+  --danger:#dc2626; --danger-bg:#fef2f2; --danger-border:#fecaca; --danger-text:#991b1b;
+  --warning:#d97706; --warning-bg:#fffbeb; --warning-border:#fde68a; --warning-text:#92400e;
+  --success:#059669; --success-bg:#ecfdf5; --success-border:#a7f3d0; --success-text:#065f46;
+  --nav-bg:rgba(255,255,255,.86);
+  --shadow:0 1px 2px rgba(15,23,42,.05),0 10px 28px -16px rgba(15,23,42,.22);
+  --radius:16px; --radius-sm:10px;
+  --font-body:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+  --font-head:'Plus Jakarta Sans','Inter',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+  color-scheme:light;
+}
+[data-theme="dark"]{
+  --bg:#0b1220; --surface:#131c2e; --surface-soft:#1a253b;
+  --primary:#38bdf8; --primary-dark:#0369a1; --btn-primary-bg:#0284c7;
+  --accent:#2dd4bf; --heading:#f1f5f9; --text:#e2e8f0; --text-muted:#94a3b8;
+  --border:#263349; --border-strong:#334460;
+  --primary-soft:rgba(56,189,248,.12); --accent-soft:rgba(45,212,191,.12);
+  --danger:#f87171; --danger-bg:rgba(248,113,113,.12); --danger-border:rgba(248,113,113,.35); --danger-text:#fecaca;
+  --warning:#fbbf24; --warning-bg:rgba(251,191,36,.12); --warning-border:rgba(251,191,36,.35); --warning-text:#fde68a;
+  --success:#34d399; --success-bg:rgba(52,211,153,.12); --success-border:rgba(52,211,153,.35); --success-text:#a7f3d0;
+  --nav-bg:rgba(19,28,46,.86);
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px -16px rgba(0,0,0,.6);
+  color-scheme:dark;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{font-size:100%;-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;font-family:var(--font-body);font-size:1rem;line-height:1.6;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased}
+body.modal-open{overflow:hidden}
+main{flex:1;padding-bottom:2.5rem}
+h1,h2,h3,h4{font-family:var(--font-head);color:var(--heading);line-height:1.25;margin:0 0 .5rem}
+h2{font-size:1.35rem;font-weight:700}
+h3{font-size:1.1rem;font-weight:700}
+h4{font-size:1rem;font-weight:700}
+p{margin:0 0 .75rem}
+a{color:var(--primary);text-underline-offset:2px}
+a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+.container{width:100%;max-width:1080px;margin:0 auto;padding:0 1rem}
+.muted{color:var(--text-muted)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- Barra de navegación ---------- */
+.navbar{position:sticky;top:0;z-index:50;background:var(--nav-bg);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+.nav-inner{display:flex;align-items:center;gap:.75rem;max-width:1080px;margin:0 auto;padding:.55rem 1rem;position:relative}
+.brand{display:flex;align-items:center;gap:.55rem;font-family:var(--font-head);font-weight:800;font-size:1.15rem;color:var(--heading);text-decoration:none}
+.brand:hover{text-decoration:none}
+.brand-mark{width:34px;height:34px;flex:none}
+.nav-links{display:none;gap:.1rem;margin-left:auto}
+.nav-links a{padding:.45rem .62rem;border-radius:999px;font-size:.88rem;font-weight:600;color:var(--text-muted);text-decoration:none;white-space:nowrap}
+.nav-links a:hover{background:var(--surface-soft);color:var(--primary)}
+.nav-links a.active{background:var(--btn-primary-bg);color:#fff}
+.nav-actions{margin-left:auto}
+@media (min-width:861px){
+  .nav-links{display:flex}
+  .nav-actions{margin-left:0}
+}
+.dropdown-drawer{position:absolute;top:calc(100% + 8px);right:1rem;width:min(380px,calc(100vw - 2rem));max-height:calc(100vh - 90px);overflow:auto;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--radius);box-shadow:0 24px 48px -20px rgba(15,23,42,.45);padding:1rem}
+.drawer-sec{margin-bottom:1rem}
+.drawer-sec:last-child{margin-bottom:0}
+.drawer-title{font-family:var(--font-head);font-size:.8rem;font-weight:700;color:var(--text-muted);margin:0 0 .5rem}
+.drawer-modules{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
+.drawer-modules a{display:block;padding:.55rem .7rem;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-soft);font-size:.9rem;font-weight:600;color:var(--text);text-decoration:none}
+.drawer-modules a:hover{border-color:var(--primary);color:var(--primary)}
+.drawer-modules a.active{background:var(--btn-primary-bg);border-color:var(--btn-primary-bg);color:#fff}
+@media (min-width:861px){.drawer-modules-sec{display:none}}
+.drawer-row{display:flex;gap:.4rem;flex-wrap:wrap}
+.scale-group{display:flex;gap:.4rem;align-items:center}
+.scale-group .btn{min-width:46px}
+.scale-group .btn.active{background:var(--btn-primary-bg);border-color:var(--btn-primary-bg);color:#fff}
+.pwa-pill{display:flex;align-items:center;gap:.5rem;padding:.5rem .75rem;border-radius:999px;background:var(--surface-soft);border:1px solid var(--border);font-size:.85rem;color:var(--text-muted)}
+.pwa-pill .dot{width:10px;height:10px;border-radius:50%;background:var(--border-strong);flex:none}
+.pwa-pill.on{background:var(--success-bg);border-color:var(--success-border);color:var(--success-text)}
+.pwa-pill.on .dot{background:var(--success)}
+
+/* ---------- Botones ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;padding:.55rem 1rem;border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font:600 .92rem var(--font-body);cursor:pointer;text-decoration:none;transition:border-color .15s,background .15s,color .15s}
+.btn:hover{border-color:var(--primary);color:var(--primary);text-decoration:none}
+.btn-primary{background:var(--btn-primary-bg);border-color:var(--btn-primary-bg);color:#fff}
+.btn-primary:hover{filter:brightness(1.1);color:#fff}
+.btn-sm{padding:.4rem .75rem;font-size:.85rem}
+.btn[aria-pressed="true"].filter-btn,.filter-btn.active{background:var(--btn-primary-bg);border-color:var(--btn-primary-bg);color:#fff}
+
+/* ---------- Encabezado de página ---------- */
+.page-header{position:relative;overflow:hidden;color:#fff;background:linear-gradient(135deg,#093358 0%,#0f4c81 55%,#0d9488 100%);padding:2rem 0 2.2rem}
+.page-header::after{content:"";position:absolute;right:-40px;top:-40px;width:260px;height:260px;opacity:.1;pointer-events:none;
+  background:linear-gradient(#fff,#fff) center/30% 100% no-repeat,linear-gradient(#fff,#fff) center/100% 30% no-repeat}
+.page-header .container{position:relative;z-index:1}
+.breadcrumb{display:inline-flex;align-items:center;gap:.45rem;padding:.28rem .8rem;margin-bottom:.9rem;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);font-size:.82rem;font-weight:600}
+.breadcrumb a{color:#fff;text-decoration:none;opacity:.9}
+.breadcrumb a:hover{text-decoration:underline;opacity:1}
+.page-header h1{color:#fff;font-size:clamp(1.5rem,3.2vw,2.2rem);font-weight:800;margin:0 0 .5rem;max-width:22ch}
+.page-header .sub{max-width:62ch;margin:0;font-size:1.02rem;color:rgba(255,255,255,.9)}
+
+/* ---------- Tarjetas generales ---------- */
+.section{margin-top:1.6rem}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:1.1rem 1.2rem}
+.notice{display:flex;gap:.7rem;align-items:flex-start;padding:.8rem 1rem;border-radius:var(--radius-sm);background:var(--primary-soft);border:1px solid var(--border);border-left:4px solid var(--primary);font-size:.92rem;margin:1.2rem 0 0}
+.notice.warn{background:var(--warning-bg);border-color:var(--warning-border);border-left-color:var(--warning)}
+.notice.danger{background:var(--danger-bg);border-color:var(--danger-border);border-left-color:var(--danger)}
+.notice p{margin:0}
+
+/* Inicio */
+.search-card{margin-top:-1.4rem;position:relative;z-index:2}
+.search-form{display:flex;gap:.5rem;flex-wrap:wrap}
+.search-form input[type=search]{flex:1 1 220px}
+input[type=search],input[type=text],select{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--radius-sm);padding:.6rem .8rem;min-width:0}
+input[type=search]:focus,select:focus{border-color:var(--primary);outline:2px solid var(--accent);outline-offset:1px}
+select{max-width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.75rem}
+.chip{display:inline-flex;padding:.3rem .75rem;border-radius:999px;border:1px solid var(--border-strong);background:var(--surface-soft);color:var(--text);font:600 .85rem var(--font-body);cursor:pointer;text-decoration:none}
+.chip:hover{border-color:var(--primary);color:var(--primary);text-decoration:none}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:.6rem;margin-top:1rem}
+@media (min-width:720px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.7rem .9rem}
+.stat strong{display:block;font-family:var(--font-head);font-size:1.5rem;color:var(--primary);line-height:1.1}
+.stat span{font-size:.82rem;color:var(--text-muted)}
+
+/* ---------- Selector + acordeón ---------- */
+.selector-panel{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:1.5rem 0 1rem;padding:.8rem 1rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+.selector-panel label{font-weight:600;font-size:.92rem}
+.selector-panel select{flex:1 1 240px}
+.selector-actions{display:flex;gap:.4rem;flex-wrap:wrap}
+.acc-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:.8rem;overflow:hidden;scroll-margin-top:90px;transition:border-color .2s}
+.acc-card.open{border-color:var(--primary)}
+.acc-card.flash{animation:flash 1.6s ease}
+@keyframes flash{0%,100%{box-shadow:var(--shadow)}30%{box-shadow:0 0 0 4px var(--accent)}}
+.acc-head{margin:0;font-size:inherit}
+.acc-toggle{display:flex;width:100%;align-items:center;justify-content:space-between;gap:.8rem;padding:.95rem 1.1rem;background:transparent;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.acc-toggle:hover .acc-title{color:var(--primary)}
+.acc-title-wrap{display:flex;flex-direction:column;gap:.1rem;min-width:0}
+.acc-tag{font-size:.78rem;font-weight:600;color:var(--accent)}
+.acc-title{font-family:var(--font-head);font-weight:700;font-size:1.08rem;color:var(--heading)}
+.acc-btn{flex:none;padding:.3rem .7rem;border-radius:999px;border:1px solid var(--border-strong);background:var(--surface-soft);font-size:.82rem;font-weight:700;color:var(--primary);white-space:nowrap}
+.acc-card.open .acc-btn{background:var(--btn-primary-bg);border-color:var(--btn-primary-bg);color:#fff}
+.acc-body{padding:0 1.1rem 1.1rem;border-top:1px solid var(--border);padding-top:1rem}
+.kv{margin:0 0 .8rem}
+.kv:last-child{margin-bottom:0}
+.kv dt,.kv .k{font-size:.82rem;font-weight:700;color:var(--accent);margin-bottom:.1rem}
+.kv dd,.kv .v{margin:0}
+.kv-list{margin:0;padding:0}
+.links{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
+.link-chip{display:inline-flex;align-items:center;gap:.3rem;padding:.4rem .8rem;border-radius:var(--radius-sm);background:var(--primary-soft);border:1px solid var(--border);font-size:.88rem;font-weight:600;color:var(--primary);text-decoration:none}
+.link-chip:hover{border-color:var(--primary);text-decoration:none}
+.block-list{list-style:none;margin:.5rem 0 0;padding:0;display:grid;gap:.7rem}
+.block-list li{display:grid;grid-template-columns:2rem 1fr;gap:.7rem;align-items:start}
+.block-list .n{width:2rem;height:2rem;border-radius:50%;background:var(--btn-primary-bg);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.9rem}
+.block-list h4{margin:0 0 .15rem}
+.block-list p{margin:0;font-size:.95rem}
+
+/* ---------- Comparador ---------- */
+.compare-section{margin-top:2rem;padding:1.2rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+.compare-controls{display:flex;flex-wrap:wrap;gap:.7rem;align-items:flex-end;margin:.8rem 0 1rem}
+.compare-controls label{display:flex;flex-direction:column;gap:.25rem;font-size:.82rem;font-weight:700;color:var(--text-muted);flex:1 1 200px}
+.compare-controls select{width:100%}
+.vs{font-family:var(--font-head);font-weight:800;color:var(--accent);padding-bottom:.55rem}
+.cmp-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius-sm)}
+.cmp-table{width:100%;border-collapse:collapse;font-size:.92rem;min-width:520px}
+.cmp-table th,.cmp-table td{padding:.65rem .8rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--border)}
+.cmp-table thead th{background:var(--btn-primary-bg);color:#fff;font-family:var(--font-head)}
+.cmp-table tbody th{width:24%;background:var(--surface-soft);color:var(--heading);font-weight:700}
+.cmp-table tbody tr:last-child th,.cmp-table tbody tr:last-child td{border-bottom:0}
+
+/* ---------- Buscador ---------- */
+.toolbar{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:-1.4rem;position:relative;z-index:2}
+.toolbar .card{width:100%}
+.toolbar-row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.toolbar-row input[type=search]{flex:1 1 240px}
+.filters{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.8rem;align-items:center}
+.filters .lbl{font-size:.85rem;font-weight:700;color:var(--text-muted);margin-right:.2rem}
+.result-count{margin:1.2rem 0 .6rem;font-size:.92rem;color:var(--text-muted);font-weight:600}
+.med-grid{display:grid;gap:.9rem;grid-template-columns:1fr}
+@media (min-width:760px){.med-grid{grid-template-columns:1fr 1fr}}
+.med-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.55rem}
+.med-top{display:flex;justify-content:space-between;gap:.6rem;align-items:flex-start}
+.med-top h3{margin:0;font-size:1.2rem}
+.med-otros{font-size:.85rem;color:var(--text-muted);margin:0}
+.badge{display:inline-flex;align-items:center;padding:.22rem .65rem;border-radius:999px;font-size:.75rem;font-weight:700;white-space:nowrap;border:1px solid transparent}
+.badge-libre{background:var(--success-bg);color:var(--success-text);border-color:var(--success-border)}
+.badge-recipe{background:var(--danger-bg);color:var(--danger-text);border-color:var(--danger-border)}
+.med-card .kv{margin:0;font-size:.93rem}
+.cuidado{padding:.55rem .75rem;border-radius:var(--radius-sm);background:var(--warning-bg);border:1px solid var(--warning-border);color:var(--warning-text);font-size:.9rem}
+.cuidado .k{color:inherit;font-weight:700}
+.empty{padding:2rem 1rem;text-align:center;background:var(--surface);border:1px dashed var(--border-strong);border-radius:var(--radius);color:var(--text-muted)}
+
+/* ---------- Vencimiento ---------- */
+.today{display:inline-block;margin:0 0 1rem;padding:.35rem .8rem;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:.9rem}
+.verifier{display:grid;gap:1rem;grid-template-columns:1fr;margin-top:-1.4rem;position:relative;z-index:2}
+@media (min-width:820px){.verifier{grid-template-columns:1fr 1fr}}
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+.field{display:flex;flex-direction:column;gap:.25rem}
+.field label{font-size:.85rem;font-weight:700;color:var(--text-muted)}
+.check{display:flex;gap:.55rem;align-items:flex-start;margin:.9rem 0;font-size:.92rem}
+.check input{width:1.15rem;height:1.15rem;margin-top:.2rem;accent-color:var(--accent)}
+.btn-row{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem}
+.result-wrap{display:flex;gap:1.1rem;align-items:center}
+.traffic{display:flex;flex-direction:column;gap:.6rem;padding:.8rem;border-radius:44px;background:#1e293b;flex:none;border:2px solid #334155}
+.light{width:54px;height:54px;border-radius:50%;opacity:.22;filter:grayscale(.5);transition:opacity .25s,box-shadow .25s}
+.light.l-red{background:#ef4444;color:#ef4444}
+.light.l-yellow{background:#f59e0b;color:#f59e0b}
+.light.l-green{background:#10b981;color:#10b981}
+.light.on{opacity:1;filter:none;box-shadow:0 0 26px 4px currentColor}
+.result-text h2{margin:0 0 .3rem;font-size:1.25rem}
+.result-text p{margin:0 0 .5rem;font-size:.95rem}
+.result-text .state-red{color:var(--danger)}
+.result-text .state-yellow{color:var(--warning)}
+.result-text .state-green{color:var(--success)}
+.exp-line{font-size:.85rem;color:var(--text-muted)}
+.dot-title{display:inline-block;width:.8rem;height:.8rem;border-radius:50%;margin-right:.4rem;vertical-align:middle}
+
+/* ---------- Modal glosario ---------- */
+.modal{position:fixed;inset:0;z-index:100;background:rgba(8,15,30,.6);display:flex;align-items:flex-start;justify-content:center;padding:4vh 1rem;overflow:auto}
+.modal-box{width:100%;max-width:680px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--radius);box-shadow:0 30px 60px -20px rgba(0,0,0,.6);display:flex;flex-direction:column;max-height:92vh}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 1.1rem .6rem}
+.modal-head h2{margin:0;font-size:1.25rem}
+.modal-search{padding:0 1.1rem .6rem}
+.modal-search input{width:100%}
+.gloss-count{padding:0 1.1rem .5rem;font-size:.82rem;color:var(--text-muted);font-weight:600}
+.gloss-list{overflow:auto;padding:0 1.1rem 1.1rem;display:grid;gap:.5rem}
+.gloss-group{font-family:var(--font-head);font-size:.9rem;font-weight:700;color:var(--accent);margin:.6rem 0 .1rem}
+.gloss-item{padding:.6rem .8rem;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-soft)}
+.gloss-item strong{display:block;color:var(--heading);font-family:var(--font-head)}
+.gloss-item span{font-size:.92rem}
+
+/* ---------- Pie de página ---------- */
+.footer{margin-top:auto;border-top:1px solid var(--border);background:var(--surface);padding:1.4rem 0;font-size:.88rem;color:var(--text-muted)}
+.footer strong{color:var(--heading)}
+.footer p{margin:0 0 .4rem;max-width:80ch}
+
+@media (max-width:520px){
+  .result-wrap{flex-direction:column;align-items:flex-start}
+  .traffic{flex-direction:row;border-radius:44px}
+  .light{width:44px;height:44px}
+  .acc-btn{font-size:.78rem}
+}
+</style>
 </head>
 <body>
-  <header class="navbar">
-    <div class="nav-inner">
-      <a href="index.html" class="brand">
-        <span class="brand-icon">+</span>
-        <span>FarmaGuía</span>
-      </a>
-      <nav class="nav-links" aria-label="Navegación principal">
-        <a href="index.html" class="">Inicio</a>
-        <a href="buscador.html" class="active">Buscador</a>
-        <a href="familias.html" class="">Familias</a>
-        <a href="establecimientos.html" class="">Establecimientos</a>
-        <a href="formas.html" class="">Formas</a>
-        <a href="vias.html" class="">Vías</a>
-        <a href="vencimiento.html" class="">Vencimiento</a>
-      </nav>
-      <button type="button" class="menu-toggle-btn" id="menuToggleBtn" aria-expanded="false" aria-controls="navDropdownDrawer" title="Abrir menú de opciones">
-        <span class="hamburger-symbol" aria-hidden="true">&#9776;</span>
-        <span>Menú</span>
-      </button>
-
-      <div class="dropdown-drawer" id="navDropdownDrawer" role="region" aria-label="Opciones de FarmaGuía">
-        <div class="drawer-section" id="drawerModulesSection">
-          <span class="drawer-title">Módulos de estudio</span>
-          <div class="drawer-nav-grid">
-          <a href="index.html" class="">Inicio</a>
-          <a href="buscador.html" class="active">Buscador</a>
-          <a href="familias.html" class="">Familias</a>
-          <a href="establecimientos.html" class="">Establecimientos</a>
-          <a href="formas.html" class="">Formas</a>
-          <a href="vias.html" class="">Vías</a>
-          <a href="vencimiento.html" class="">Vencimiento</a>
-          </div>
-        </div>
-
-        <div class="drawer-section">
-          <span class="drawer-title">Apariencia y lectura</span>
-          <button type="button" class="drawer-action-btn" id="themeToggleBtn">
-            <span id="themeToggleLabel">Tema oscuro</span>
-            <span id="themeToggleBadge" style="font-size:0.78rem; color:var(--primary); font-weight:800;">Activar</span>
-          </button>
-          <div class="font-scale-group" role="group" aria-label="Tamaño de letra">
-            <button type="button" class="font-btn" data-scale="90">A−</button>
-            <button type="button" class="font-btn" data-scale="100">A</button>
-            <button type="button" class="font-btn" data-scale="112">A+</button>
-          </div>
-        </div>
-
-        <div class="drawer-section">
-          <span class="drawer-title">Herramienta rápida</span>
-          <button type="button" class="drawer-action-btn" id="openGlossaryBtn">
-            <span>Glosario de siglas de récipes</span>
-            <span style="font-size:0.82rem; color:var(--accent); font-weight:800;">Abrir →</span>
-          </button>
-        </div>
-
-        <div class="offline-pill">
-          <span>Modo sin conexión (PWA)</span>
-          <strong id="offlineStatusText" style="color:var(--success);">Listo</strong>
-        </div>
-      </div>
+<header class="navbar">
+  <div class="nav-inner">
+    <a class="brand" href="index.html" aria-label="FarmaGuía, ir al inicio"><svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="gb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f4c81"/><stop offset="1" stop-color="#0d9488"/></linearGradient></defs><rect width="40" height="40" rx="10" fill="url(#gb)"/><path d="M17 9h6v8h8v6h-8v8h-6v-8H9v-6h8z" fill="#fff"/></svg><span>FarmaGuía</span></a>
+    <nav class="nav-links" aria-label="Módulos"><a href="index.html">Inicio</a><a href="buscador.html" class="active" aria-current="page">Buscador</a><a href="familias.html">Familias</a><a href="establecimientos.html">Establecimientos</a><a href="formas.html">Formas</a><a href="vias.html">Vías</a><a href="vencimiento.html">Vencimiento</a></nav>
+    <div class="nav-actions">
+      <button class="btn btn-sm" id="menuBtn" type="button" aria-expanded="false" aria-controls="dropdownDrawer">☰ Menú</button>
     </div>
-  </header>
-
-  <main class="container">
-    <section class="page-header">
-      <div class="breadcrumb"><a href="index.html">Inicio</a> / Módulo 01</div>
-      <h1>Buscador de Medicamentos Comunes</h1>
-      <p>
-        Escribe el nombre de cualquier medicamento conocido (como <strong>Atamel</strong>, <strong>Ibuprofeno</strong>,
-        <strong>Buscapina</strong> o <strong>Omeprazol</strong>) para consultar su grupo farmacológico, principio activo,
-        condición de venta e indicación terapéutica.
-      </p>
-    </section>
-
-    <section class="search-hero-card">
-      <label for="medSearchInput" style="font-weight:700; font-size:1rem; color:var(--primary);">
-        Consulta por nombre comercial, principio activo o indicación:
-      </label>
-      <div class="search-bar-wrap">
-        <input
-          type="text"
-          id="medSearchInput"
-          class="search-big-input"
-          placeholder="Escribe aquí el nombre (ej. Atamel, Tachipirín, Ibuprofeno, Omeprazol, Losartán)..."
-          autocomplete="off"
-        />
-        <button type="button" class="btn-soft" id="clearSearchBtn">Limpiar</button>
+    <div class="dropdown-drawer" id="dropdownDrawer" hidden>
+      <div class="drawer-sec drawer-modules-sec">
+        <p class="drawer-title">Módulos de estudio</p>
+        <div class="drawer-modules"><a href="index.html">Inicio</a><a href="buscador.html" class="active">Buscador</a><a href="familias.html">Familias</a><a href="establecimientos.html">Establecimientos</a><a href="formas.html">Formas</a><a href="vias.html">Vías</a><a href="vencimiento.html">Vencimiento</a></div>
       </div>
-
-      <div class="filter-sale-row">
-        <span style="font-size:0.83rem; color:var(--text-muted); font-weight:600;">Condición de venta:</span>
-        <button type="button" class="sale-filter-btn active" data-sale="todos">Todos</button>
-        <button type="button" class="sale-filter-btn" data-sale="libre">Venta libre</button>
-        <button type="button" class="sale-filter-btn" data-sale="recipe">Requiere récipe médico</button>
-      </div>
-
-      <div class="chips-wrap">
-        <span style="font-size:0.83rem; color:var(--text-muted); font-weight:600;">Ejemplos rápidos:</span>
-        <button type="button" class="chip-btn" data-med="Atamel">Atamel</button>
-        <button type="button" class="chip-btn" data-med="Ibuprofeno">Ibuprofeno</button>
-        <button type="button" class="chip-btn" data-med="Amoxicilina">Amoxicilina</button>
-        <button type="button" class="chip-btn" data-med="Omeprazol">Omeprazol</button>
-        <button type="button" class="chip-btn" data-med="Buscapina">Buscapina</button>
-        <button type="button" class="chip-btn" data-med="Loratadina">Loratadina</button>
-        <button type="button" class="chip-btn" data-med="Losartán">Losartán</button>
-        <button type="button" class="chip-btn" data-med="Metformina">Metformina</button>
-        <button type="button" class="chip-btn" data-med="Teragrip">Teragrip</button>
-      </div>
-    </section>
-
-    <div id="searchResults" class="results-stack">
-      <div class="empty-prompt">
-        <h3 style="margin-bottom:6px;">Escribe un medicamento arriba o filtra por condición de venta</h3>
-        <p style="font-size:0.92rem;">Puedes buscar tanto por el nombre de la caja (ej. <em>Atamel, Brugesic, Augmentin</em>) como por el componente o síntoma (ej. <em>dolor de cabeza, acidez, alergia</em>).</p>
-      </div>
-    </div>
-  </main>
-
-  <script>
-    const MEDS_DATA = [{"nombre": "Atamel", "otros": "Acetaminofén, Paracetamol, Tachipirín, Dolex, Tempra", "familia": "Analgésicos y Antifebriles (Antipiréticos)", "famId": "fam-antipireticos", "venta": "libre", "principio": "Acetaminofén (también llamado Paracetamol)", "funcion": "Alivia el dolor de cabeza, dolores musculares o dentales leves y ayuda a bajar la fiebre.", "presentacion": "Tabletas de 500 mg, 650 mg o 1 g; jarabe y gotas para niños.", "cuidado": "No irrita el estómago, pero nunca se debe tomar más de 4 gramos al día en adultos porque puede dañar el hígado."}, {"nombre": "Tachipirín", "otros": "Acetaminofén, Paracetamol, Atamel, Dolex", "familia": "Analgésicos y Antifebriles (Antipiréticos)", "famId": "fam-antipireticos", "venta": "libre", "principio": "Acetaminofén (Paracetamol)", "funcion": "Baja la fiebre y alivia dolores leves a moderados como dolor de cabeza o malestar general.", "presentacion": "Jarabe infantil, gotas pediátricas y tabletas.", "cuidado": "Revisar bien la dosis según el peso del niño y no mezclarlo con otros antigripales que ya traigan acetaminofén."}, {"nombre": "Ibuprofeno", "otros": "Brugesic, Advil, Motrin, Ibufen", "familia": "Antiinflamatorios (AINEs)", "famId": "fam-aines", "venta": "libre", "principio": "Ibuprofeno", "funcion": "Alivia el dolor (cabeza, muelas, cólicos menstruales, golpes), desinflama y baja la fiebre.", "presentacion": "Tabletas o cápsulas de 400 mg, 600 mg y 800 mg; suspensión líquida para niños.", "cuidado": "Tomarlo siempre después de comer o con un vaso lleno de agua para no irritar el estómago."}, {"nombre": "Brugesic", "otros": "Ibuprofeno, Advil, Motrin", "familia": "Antiinflamatorios (AINEs)", "famId": "fam-aines", "venta": "libre", "principio": "Ibuprofeno", "funcion": "Calma dolores musculares, dolor de muelas, dolor menstrual, inflamación y fiebre.", "presentacion": "Grageas / tabletas de 400 mg y 600 mg; suspensión infantil.", "cuidado": "Evitar si tienes gastritis fuerte, úlcera en el estómago o alergia a los antiinflamatorios."}, {"nombre": "Diclofenac", "otros": "Voltaren, Cataflam, Diclofenaco", "familia": "Antiinflamatorios (AINEs)", "famId": "fam-aines", "venta": "recipe", "principio": "Diclofenac Sódico o Diclofenac Potásico", "funcion": "Alivia dolores fuertes con inflamación, como dolor de espalda (lumbago), torceduras, golpes y dolor articular.", "presentacion": "Tabletas de 50 mg y 75 mg, ampollas inyectables y gel para aplicar en la piel.", "cuidado": "Puede caer pesado al estómago si se toma varios días seguidos; usar bajo indicación médica."}, {"nombre": "Cataflam", "otros": "Diclofenac Potásico, Voltaren", "familia": "Antiinflamatorios (AINEs)", "famId": "fam-aines", "venta": "recipe", "principio": "Diclofenac Potásico", "funcion": "Alivia rápido el dolor agudo y la inflamación (dolor de muelas, garganta, golpes o cólicos).", "presentacion": "Grageas de 25 mg y 50 mg; gotas y suspensión.", "cuidado": "Tomar junto con comidas para proteger el estómago."}, {"nombre": "Naproxeno", "otros": "Apronax, Flanax", "familia": "Antiinflamatorios (AINEs)", "famId": "fam-aines", "venta": "recipe", "principio": "Naproxeno Sódico", "funcion": "Alivia dolores musculares, articulares, dolor de cabeza, migraña y dolor menstrual con efecto duradero.", "presentacion": "Tabletas de 275 mg y 550 mg.", "cuidado": "Su efecto dura alrededor de 12 horas; tomar con alimentos."}, {"nombre": "Ketoprofeno", "otros": "Profenid, Ketofen", "familia": "Antiinflamatorios (AINEs)", "famId": "fam-aines", "venta": "recipe", "principio": "Ketoprofeno", "funcion": "Alivia dolores moderados a intensos por golpes, cirugías, dolor dental o inflamación en articulaciones.", "presentacion": "Cápsulas de 50 mg, tabletas de 100 mg, ampollas y gel.", "cuidado": "Si se usa en gel sobre la piel, evitar que le dé el sol directamente en esa zona."}, {"nombre": "Meloxicam", "otros": "Mobic, Fleximel", "familia": "Antiinflamatorios (AINEs)", "famId": "fam-aines", "venta": "recipe", "principio": "Meloxicam", "funcion": "Alivia el dolor y la rigidez en articulaciones, artritis, artrosis y dolores de espalda.", "presentacion": "Tabletas de 7.5 mg y 15 mg; ampollas.", "cuidado": "Se toma generalmente una sola vez al día; usar bajo recomendación médica."}, {"nombre": "Aspirina", "otros": "Ácido Acetilsalicílico, Coraspirina, Cardipirina", "familia": "Antiinflamatorios y Antiagregantes Plaquetarios", "famId": "fam-aines", "venta": "libre", "principio": "Ácido Acetilsalicílico", "funcion": "En dosis de 500 mg alivia dolor y fiebre; en dosis bajas (81 mg o 100 mg) ayuda a evitar que se formen coágulos en la sangre.", "presentacion": "Tabletas de 81 mg, 100 mg y 500 mg.", "cuidado": "No dar a niños o adolescentes con fiebre o gripe, ni a personas con sangrados o úlceras."}, {"nombre": "Dipirona", "otros": "Novalcina, Bral, Conmel, Metamizol", "familia": "Analgésicos y Antifebriles (Antipiréticos)", "famId": "fam-antipireticos", "venta": "recipe", "principio": "Dipirona (Metamizol Sódico)", "funcion": "Baja la fiebre muy alta y calma dolores fuertes o cólicos cuando otros analgésicos suaves no alcanzan.", "presentacion": "Tabletas de 500 mg, jarabe, gotas y ampollas.", "cuidado": "Debe usarse bajo prescripción médica y vigilar si la persona es alérgica a este componente."}, {"nombre": "Amoxicilina", "otros": "Amoxal, Trimoxal", "familia": "Antibióticos (Penicilinas)", "famId": "fam-antibioticos", "venta": "recipe", "principio": "Amoxicilina", "funcion": "Elimina bacterias que causan infecciones en garganta, oídos, senos nasales (sinusitis), vías urinarias y muelas.", "presentacion": "Cápsulas o tabletas de 500 mg y 875 mg; polvo para preparar suspensión líquida.", "cuidado": "Solo se vende con récipe médico. Debe tomarse a la hora exacta y completar todos los días indicados."}, {"nombre": "Augmentin", "otros": "Fulgram, Clavumox, Amoxicilina con Ácido Clavulánico", "familia": "Antibióticos (Penicilinas reforzadas)", "famId": "fam-antibioticos", "venta": "recipe", "principio": "Amoxicilina + Ácido Clavulánico", "funcion": "Combate infecciones bacterianas más resistentes en vías respiratorias, oídos, piel o dientes.", "presentacion": "Tabletas de 500/125 mg y 875/125 mg; suspensión líquida.", "cuidado": "Tomarlo al empezar a comer ayuda a evitar molestias estomacales o diarrea."}, {"nombre": "Azitromicina", "otros": "Zitromax, Saver, Azigram", "familia": "Antibióticos (Macrólidos)", "famId": "fam-antibioticos", "venta": "recipe", "principio": "Azitromicina", "funcion": "Trata infecciones respiratorias (bronquitis, faringitis, sinusitis) e infecciones de piel, siendo útil en alérgicos a la penicilina.", "presentacion": "Tabletas de 500 mg y suspensión líquida.", "cuidado": "Suele tomarse 1 vez al día por 3 a 5 días bajo indicación médica."}, {"nombre": "Ciprofloxacina", "otros": "Ciproxina, Ciproflox", "familia": "Antibióticos (Quinolonas)", "famId": "fam-antibioticos", "venta": "recipe", "principio": "Ciprofloxacina", "funcion": "Combate infecciones urinarias, infecciones intestinales bacterianas y algunas infecciones de piel u oídos.", "presentacion": "Tabletas de 500 mg y 750 mg; gotas y suero.", "cuidado": "No tomar junto con leche, yogur, antiácidos o vitaminas con calcio/hierro porque pierde efecto."}, {"nombre": "Cefadroxilo", "otros": "Duracef, Cefadrox", "familia": "Antibióticos (Cefalosporinas)", "famId": "fam-antibioticos", "venta": "recipe", "principio": "Cefadroxilo", "funcion": "Trata infecciones en la piel, heridas infectadas, faringitis y algunas infecciones urinarias.", "presentacion": "Cápsulas de 500 mg, tabletas de 1 g y suspensión.", "cuidado": "Cumplir el horario completo indicado por el médico."}, {"nombre": "Albendazol", "otros": "Zentel, Taron", "familia": "Antiparasitarios", "famId": "fam-antiparasitarios", "venta": "recipe", "principio": "Albendazol", "funcion": "Elimina lombrices y parásitos intestinales comunes (como áscaris, oxiuros y giardias).", "presentacion": "Tabletas masticables de 200 mg y 400 mg; suspensión líquida.", "cuidado": "Se absorbe mejor si se toma junto con una comida. No usar durante el embarazo."}, {"nombre": "Metronidazol", "otros": "Flagyl, Metren, Flegyl", "familia": "Antiparasitarios y Antibacterianos", "famId": "fam-antiparasitarios", "venta": "recipe", "principio": "Metronidazol", "funcion": "Elimina parásitos intestinales (amebas, giardias) e infecciones vaginales o dentales.", "presentacion": "Tabletas de 500 mg, suspensión, óvulos vaginales y gel.", "cuidado": "Prohibido tomar bebidas alcohólicas mientras se usa y hasta 3 días después de terminarlo."}, {"nombre": "Fluconazol", "otros": "Diflucan, Fungocina", "familia": "Antimicóticos (Contra hongos)", "famId": "fam-antiparasitarios", "venta": "recipe", "principio": "Fluconazol", "funcion": "Elimina infecciones causadas por hongos, como candidiasis vaginal, hongos en la boca o en la piel.", "presentacion": "Cápsulas de 150 mg y 200 mg.", "cuidado": "Usar según indicación médica, especialmente si se toman otros medicamentos diarios."}, {"nombre": "Omeprazol", "otros": "Losec, Omez, Gastronol", "familia": "Protectores Gástricos", "famId": "fam-gastroprotectores", "venta": "libre", "principio": "Omeprazol", "funcion": "Reduce la producción de ácido en el estómago para aliviar la acidez, gastritis, reflujo y proteger el estómago.", "presentacion": "Cápsulas de 20 mg y 40 mg.", "cuidado": "Tomarlo en ayunas 30 minutos antes del desayuno y tragar la cápsula entera sin abrirla."}, {"nombre": "Esomeprazol", "otros": "Nexium, Esoz", "familia": "Protectores Gástricos", "famId": "fam-gastroprotectores", "venta": "libre", "principio": "Esomeprazol", "funcion": "Controla el reflujo ácido, el ardor estomacal fuerte y ayuda a curar úlceras o gastritis.", "presentacion": "Tabletas o cápsulas de 20 mg y 40 mg.", "cuidado": "Tomar preferiblemente en ayunas antes de la primera comida del día."}, {"nombre": "Pantoprazol", "otros": "Pantoc, Tectum", "familia": "Protectores Gástricos", "famId": "fam-gastroprotectores", "venta": "libre", "principio": "Pantoprazol", "funcion": "Disminuye la acidez del estómago en casos de gastritis, reflujo o cuando se toman muchos antiinflamatorios.", "presentacion": "Tabletas de 20 mg y 40 mg.", "cuidado": "Tragar la tableta entera con agua; no partir ni masticar."}, {"nombre": "Buscapina", "otros": "Butilbromuro de Hioscina, Espasmol", "familia": "Antiespasmódicos (Para cólicos)", "famId": "fam-antiespasmodicos", "venta": "libre", "principio": "Butilbromuro de Hioscina", "funcion": "Relaja el intestino y alivia los dolores tipo cólico o retortijones en el abdomen, vesícula o menstruación.", "presentacion": "Grageas de 10 mg, gotas y ampollas.", "cuidado": "Puede producir leve sequedad en la boca."}, {"nombre": "Metoclopramida", "otros": "Irtopan, Primperan, Plasil", "familia": "Antieméticos (Contra náuseas y vómitos)", "famId": "fam-antiespasmodicos", "venta": "recipe", "principio": "Metoclopramida", "funcion": "Detiene las náuseas, los vómitos y ayuda a vaciar el estómago cuando hay pesadez.", "presentacion": "Tabletas de 10 mg, gotas y ampollas.", "cuidado": "No usar en exceso ni por muchos días seguidos sin control médico."}, {"nombre": "Loperamida", "otros": "Imodium, Loperam", "familia": "Antidiarreicos", "famId": "fam-antiespasmodicos", "venta": "libre", "principio": "Loperamida", "funcion": "Frena los movimientos excesivos del intestino para detener la diarrea aguda común.", "presentacion": "Tabletas o cápsulas de 2 mg.", "cuidado": "No usar si la diarrea viene acompañada de fiebre alta o sangre, ni en niños pequeños."}, {"nombre": "Enterogermina", "otros": "Probióticos, Bacillus clausii", "familia": "Restauradores de la Flora Intestinal (Probióticos)", "famId": "fam-antiespasmodicos", "venta": "libre", "principio": "Esporas de Bacillus clausii", "funcion": "Recupera las defensas naturales del intestino después de diarreas o tras tomar antibióticos.", "presentacion": "Ampollas bebibles (viales) y cápsulas.", "cuidado": "Se toma únicamente por vía oral (bebida); nunca se inyecta."}, {"nombre": "Loratadina", "otros": "Clarityne, Lorex", "familia": "Antialérgicos (Antihistamínicos)", "famId": "fam-antihistaminicos", "venta": "libre", "principio": "Loratadina", "funcion": "Alivia estornudos, picazón en nariz u ojos, moqueo por alergia y ronchas en la piel.", "presentacion": "Tabletas de 10 mg y jarabe.", "cuidado": "Es de segunda generación, por lo que casi no produce sueño. Se toma 1 vez al día."}, {"nombre": "Cetirizina", "otros": "Zyrtec, Talerc, Cetirivax", "familia": "Antialérgicos (Antihistamínicos)", "famId": "fam-antihistaminicos", "venta": "libre", "principio": "Cetirizina", "funcion": "Controla alergias respiratorias, picazón en la piel, urticaria y reacciones por picaduras de insectos.", "presentacion": "Tabletas de 10 mg, gotas y jarabe.", "cuidado": "Actúa rápido; en algunas personas puede dar un poco de sueño leve."}, {"nombre": "Desloratadina", "otros": "Aerius, Deslorat", "familia": "Antialérgicos (Antihistamínicos)", "famId": "fam-antihistaminicos", "venta": "libre", "principio": "Desloratadina", "funcion": "Alivia los síntomas de rinitis alérgica y urticaria durante 24 horas sin causar somnolencia.", "presentacion": "Tabletas de 5 mg y jarabe.", "cuidado": "Se administra una sola vez al día, con o sin comidas."}, {"nombre": "Clorfeniramina", "otros": "Clorotrimetrón, Clorfenamina", "familia": "Antialérgicos (Antihistamínicos clásicos)", "famId": "fam-antihistaminicos", "venta": "libre", "principio": "Maleato de Clorfeniramina", "funcion": "Calma alergias agudas, estornudos, lagrimeo y picazón intensa.", "presentacion": "Tabletas de 4 mg, jarabe y ampollas.", "cuidado": "Produce bastante sueño; evitar manejar vehículos después de tomarla."}, {"nombre": "Salbutamol", "otros": "Ventolin, Salbutan", "familia": "Broncodilatadores (Para el asma y ahogo)", "famId": "fam-broncodilatadores", "venta": "recipe", "principio": "Salbutamol", "funcion": "Abre rápidamente los bronquios para aliviar el silbido en el pecho, la falta de aire y las crisis de asma.", "presentacion": "Inhalador en spray, líquido para nebulizar y jarabe.", "cuidado": "Agitar bien el inhalador antes de usarlo. Puede causar un ligero temblor en las manos."}, {"nombre": "Ambroxol", "otros": "Mucosolvan, Mucorama", "familia": "Mucolíticos y Expectorantes (Para flema)", "famId": "fam-broncodilatadores", "venta": "libre", "principio": "Clorhidrato de Ambroxol", "funcion": "Vuelve más líquida la flema espesa de los bronquios y facilita expulsarla al toser.", "presentacion": "Jarabe adulto e infantil, gotas y tabletas.", "cuidado": "Tomar bastante agua durante el día ayuda a que limpie mejor las vías respiratorias."}, {"nombre": "Teragrip", "otros": "Alivet, Antigripal, Clorace", "familia": "Antigripales Combinados", "famId": "fam-antipireticos", "venta": "libre", "principio": "Acetaminofén + Antialérgico + Descongestionante (varía según versión día/noche)", "funcion": "Alivia al mismo tiempo el malestar de gripe, fiebre, dolor de cuerpo, estornudos y nariz tapada.", "presentacion": "Tabletas, sobres granulados para disolver en agua caliente y jarabe.", "cuidado": "No tomar junto con Atamel u otros productos con acetaminofén para no duplicar la dosis. Los de 'noche' dan sueño."}, {"nombre": "Losartán", "otros": "Cozaar, Cormac, Losapres", "familia": "Antihipertensivos (Para la tensión alta)", "famId": "fam-antihipertensivos", "venta": "recipe", "principio": "Losartán Potásico", "funcion": "Baja y mantiene controlada la presión arterial alta y protege el corazón y los riñones.", "presentacion": "Tabletas de 50 mg y 100 mg.", "cuidado": "Debe tomarse todos los días a la misma hora aunque te sientas bien; no suspender sin orden médica."}, {"nombre": "Enalapril", "otros": "Renitec, Enaladil", "familia": "Antihipertensivos (Para la tensión alta)", "famId": "fam-antihipertensivos", "venta": "recipe", "principio": "Enalapril", "funcion": "Relaja los vasos sanguíneos para bajar la tensión arterial y ayudar al corazón a trabajar mejor.", "presentacion": "Tabletas de 5 mg, 10 mg y 20 mg.", "cuidado": "En algunas personas puede causar una tos seca persistente; si ocurre, comentarlo al médico."}, {"nombre": "Captopril", "otros": "Capoten", "familia": "Antihipertensivos (Para la tensión alta)", "famId": "fam-antihipertensivos", "venta": "recipe", "principio": "Captopril", "funcion": "Baja la presión arterial de forma rápida cuando sube de repente o como tratamiento diario.", "presentacion": "Tabletas de 25 mg y 50 mg.", "cuidado": "Se absorbe mejor si se toma 1 hora antes de las comidas."}, {"nombre": "Amlodipino", "otros": "Norvasc, Amlopin", "familia": "Antihipertensivos (Para la tensión alta)", "famId": "fam-antihipertensivos", "venta": "recipe", "principio": "Amlodipino", "funcion": "Controla la presión arterial alta durante 24 horas dilatando suavemente las arterias.", "presentacion": "Tabletas de 5 mg y 10 mg.", "cuidado": "Puede causar leve hinchazón en los tobillos en algunas personas."}, {"nombre": "Metformina", "otros": "Glucofage, Glafornil, Diaformina", "familia": "Antidiabéticos Orales (Para el azúcar)", "famId": "fam-hipoglucemiantes", "venta": "recipe", "principio": "Clorhidrato de Metformina", "funcion": "Ayuda a controlar y bajar los niveles de azúcar (glucosa) en la sangre en personas con diabetes tipo 2.", "presentacion": "Tabletas de 500 mg, 850 mg y 1000 mg.", "cuidado": "Tomarla junto con las comidas o justo después para evitar malestar estomacal."}, {"nombre": "Glibenclamida", "otros": "Euglucon, Daonil", "familia": "Antidiabéticos Orales (Para el azúcar)", "famId": "fam-hipoglucemiantes", "venta": "recipe", "principio": "Glibenclamida", "funcion": "Estimula al páncreas para producir más insulina y bajar el azúcar en la sangre.", "presentacion": "Tabletas de 5 mg.", "cuidado": "Nunca saltarse las comidas después de tomarla, porque puede bajar demasiado el azúcar (hipoglucemia)."}, {"nombre": "Atorvastatina", "otros": "Lipitor, Lipostin", "familia": "Hipolipemiantes (Para el colesterol)", "famId": "fam-antihipertensivos", "venta": "recipe", "principio": "Atorvastatina", "funcion": "Reduce el colesterol malo y los triglicéridos en la sangre para cuidar las arterias y el corazón.", "presentacion": "Tabletas de 10 mg, 20 mg, 40 mg y 80 mg.", "cuidado": "Suele tomarse preferiblemente en la noche acompañando una alimentación balanceada."}, {"nombre": "Clotrimazol", "otros": "Canesten, Gyno-Canesten", "familia": "Antimicóticos Tópicos (Para hongos en piel/zona íntima)", "famId": "fam-antiparasitarios", "venta": "libre", "principio": "Clotrimazol", "funcion": "Elimina hongos en la piel (pie de atleta, manchas) y candidiasis vaginal.", "presentacion": "Crema tópica al 1%, crema vaginal y óvulos.", "cuidado": "Aplicar sobre la piel limpia y seca durante todos los días indicados aunque desaparezca la picazón antes."}, {"nombre": "Ácido Fólico", "otros": "Folac, Vitamina B9", "familia": "Vitaminas y Suplementos", "famId": "fam-antipireticos", "venta": "libre", "principio": "Ácido Fólico", "funcion": "Ayuda a formar glóbulos rojos sanos, previene cierto tipo de anemia y es fundamental durante el embarazo.", "presentacion": "Tabletas de 5 mg y 10 mg.", "cuidado": "Suplemento seguro de uso diario bajo indicación médica."}, {"nombre": "Suero Oral", "otros": "Sales de Rehidratación Oral, Pedialyte, Hidrolit", "familia": "Hidratantes y Electrolitos", "famId": "fam-antiespasmodicos", "venta": "libre", "principio": "Sodio, Potasio, Cloruro, Citrato y Glucosa", "funcion": "Repone el agua y las sales minerales que pierde el cuerpo por diarrea, vómitos o calor excesivo.", "presentacion": "Sobres en polvo para disolver en 1 litro de agua hervida/potable y botellas listas para tomar.", "cuidado": "Si se prepara en sobre, usar exactamente 1 litro de agua y desechar lo que sobre después de 24 horas."}];
-
-    const inputEl = document.getElementById("medSearchInput");
-    const resultsEl = document.getElementById("searchResults");
-    const clearBtn = document.getElementById("clearSearchBtn");
-    const saleBtns = Array.from(document.querySelectorAll(".sale-filter-btn"));
-    let activeSaleFilter = "todos";
-
-    function normalizeText(str) {
-      return str.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
-    }
-
-    function searchMeds(rawQuery) {
-      const q = normalizeText(rawQuery);
-      if (!q && activeSaleFilter === "todos") {
-        resultsEl.innerHTML = `
-          <div class="empty-prompt">
-            <h3 style="margin-bottom:6px;">Escribe un medicamento arriba o filtra por condición de venta</h3>
-            <p style="font-size:0.92rem;">Puedes buscar tanto por el nombre de la caja (ej. <em>Atamel, Brugesic, Augmentin</em>) como por el componente o síntoma (ej. <em>dolor de cabeza, acidez, alergia</em>).</p>
+      <div class="drawer-sec">
+        <p class="drawer-title">Apariencia y lectura</p>
+        <div class="drawer-row">
+          <button class="btn btn-sm" id="themeToggle" type="button" aria-pressed="false">🌙 Tema oscuro</button>
+          <div class="scale-group" role="group" aria-label="Tamaño de letra">
+            <button class="btn btn-sm" type="button" data-scale="90" aria-pressed="false" aria-label="Letra más pequeña">A−</button>
+            <button class="btn btn-sm" type="button" data-scale="100" aria-pressed="true" aria-label="Letra normal">A</button>
+            <button class="btn btn-sm" type="button" data-scale="112" aria-pressed="false" aria-label="Letra más grande">A+</button>
           </div>
-        `;
-        return;
-      }
-
-      const matches = MEDS_DATA.filter(item => {
-        const saleOk = activeSaleFilter === "todos" || item.venta === activeSaleFilter;
-        if (!saleOk) return false;
-        if (!q) return true;
-        const hay = normalizeText(
-          item.nombre + " " + item.otros + " " + item.familia + " " + item.principio + " " + item.funcion
-        );
-        return hay.includes(q);
-      });
-
-      if (matches.length === 0) {
-        resultsEl.innerHTML = `
-          <div class="alert-tip warn" style="font-size:0.95rem;">
-            No encontramos coincidencias para "<strong>${rawQuery}</strong>" con el filtro seleccionado. Revisa si está bien escrito o cambia el filtro de condición de venta.
-          </div>
-        `;
-        return;
-      }
-
-      resultsEl.innerHTML = matches.map(m => {
-        const saleBadge = m.venta === "libre"
-          ? `<span class="badge badge-green">Venta libre</span>`
-          : `<span class="badge badge-red">Requiere récipe médico</span>`;
-        return `
-        <article class="med-card">
-          <div class="med-card-top">
-            <div>
-              <h3>${m.nombre}</h3>
-              <p class="med-alias">Sinonimia / Nombres comerciales: ${m.otros}</p>
-            </div>
-            ${saleBadge}
-          </div>
-          <div class="med-field">
-            <strong>Grupo farmacológico:</strong> ${m.familia}
-          </div>
-          <div class="med-field">
-            <strong>Principio activo:</strong> ${m.principio}
-          </div>
-          <div class="med-field">
-            <strong>Indicación terapéutica:</strong> ${m.funcion}
-          </div>
-          <p class="info-row"><strong>Formas farmacéuticas disponibles:</strong> ${m.presentacion}</p>
-          <div class="alert-tip warn"><strong>Precauciones y advertencias:</strong> ${m.cuidado}</div>
-          <div class="cross-links-row">
-            <a href="familias.html#${m.famId}" class="cross-link-pill">Ver grupo en Familias →</a>
-            <a href="formas.html" class="cross-link-pill teal">Ver Formas Farmacéuticas →</a>
-          </div>
-        </article>
-      `;
-      }).join("");
-    }
-
-    inputEl.addEventListener("input", () => searchMeds(inputEl.value));
-    clearBtn.addEventListener("click", () => {
-      inputEl.value = "";
-      activeSaleFilter = "todos";
-      saleBtns.forEach(b => b.classList.toggle("active", b.dataset.sale === "todos"));
-      searchMeds("");
-      inputEl.focus();
-    });
-
-    saleBtns.forEach(btn => {
-      btn.addEventListener("click", () => {
-        activeSaleFilter = btn.dataset.sale;
-        saleBtns.forEach(b => b.classList.toggle("active", b === btn));
-        searchMeds(inputEl.value);
-      });
-    });
-
-    document.querySelectorAll(".chip-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        inputEl.value = btn.dataset.med;
-        searchMeds(btn.dataset.med);
-      });
-    });
-
-    // Leer consulta ?q= si viene desde Inicio u otro módulo
-    const params = new URLSearchParams(window.location.search);
-    const initialQuery = params.get("q");
-    if (initialQuery) {
-      inputEl.value = initialQuery;
-      searchMeds(initialQuery);
-    }
-  </script>
-
-  <!-- Modal Glosario de Siglas Médicas en Récipes -->
-  <div class="modal-backdrop" id="glossaryModal" role="dialog" aria-modal="true" aria-labelledby="glossaryModalTitle">
-    <div class="modal-card">
-      <div class="modal-header">
-        <div>
-          <h2 id="glossaryModalTitle" style="font-size:1.15rem;">Glosario de Siglas de Récipes</h2>
-          <p style="font-size:0.82rem; color:var(--text-muted);">Abreviaturas frecuentes en prescripciones e indicaciones médicas</p>
         </div>
-        <button type="button" class="modal-close-btn" id="closeGlossaryBtn">Cerrar ✕</button>
       </div>
-      <div class="modal-search-bar">
-        <input type="text" id="glossarySearchInput" class="modal-search-input" placeholder="Buscar sigla o término (ej. VO, IM, cada 8, ampolla, SOS)..." autocomplete="off" />
+      <div class="drawer-sec">
+        <p class="drawer-title">Herramienta rápida</p>
+        <button class="btn btn-sm" id="openGlossary" type="button">📖 Glosario de siglas de récipes</button>
       </div>
-      <div class="modal-body" id="glossaryList"></div>
+      <div class="drawer-sec">
+        <p class="drawer-title">Estado PWA</p>
+        <div class="pwa-pill" id="pwaStatus"><span class="dot"></span><span>Modo sin conexión (PWA): <strong id="pwaText">Verificando…</strong></span></div>
+      </div>
     </div>
   </div>
+</header>
+<div class="modal" id="glossaryModal" role="dialog" aria-modal="true" aria-labelledby="glossaryTitle" hidden>
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2 id="glossaryTitle">Glosario de siglas de récipes</h2>
+      <button class="btn btn-sm" id="glossaryClose" type="button" aria-label="Cerrar glosario">✕ Cerrar</button>
+    </div>
+    <div class="modal-search">
+      <label class="sr-only" for="glossarySearch">Buscar sigla</label>
+      <input type="search" id="glossarySearch" placeholder="Busca una sigla o palabra (ej.: SOS, cada 8 horas)" autocomplete="off">
+    </div>
+    <div class="gloss-count" id="glossaryCount" aria-live="polite"></div>
+    <div class="gloss-list" id="glossaryList"></div>
+  </div>
+</div>
+<main id="contenido">
+<section class="page-header">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Ruta de navegación"><a href="index.html">Inicio</a><span aria-hidden="true">›</span><span>Módulo 01</span></nav>
+    <h1>Buscador de Medicamentos Comunes</h1>
+    <p class="sub">Encuentra un medicamento por su nombre, su marca comercial, su familia o para qué se usa, y conoce lo esencial para orientar con seguridad.</p>
+  </div>
+</section>
+<div class="container">
+  <div class="toolbar">
+    <section class="card" aria-label="Buscador">
+      <form id="searchForm" class="toolbar-row" role="search">
+        <label class="sr-only" for="q">Buscar medicamento</label>
+        <input type="search" id="q" placeholder="Nombre, marca, familia, principio activo o para qué sirve…" autocomplete="off">
+        <button class="btn" type="button" id="clearBtn">Limpiar</button>
+      </form>
+      <div class="filters" role="group" aria-label="Condición de venta">
+        <span class="lbl">Condición de venta:</span>
+        <button class="btn btn-sm filter-btn active" type="button" data-venta="todos" aria-pressed="true">Todos</button>
+        <button class="btn btn-sm filter-btn" type="button" data-venta="libre" aria-pressed="false">Venta libre</button>
+        <button class="btn btn-sm filter-btn" type="button" data-venta="recipe" aria-pressed="false">Requiere récipe médico</button>
+      </div>
+      <div class="chips" id="chips" aria-label="Ejemplos rápidos"></div>
+    </section>
+  </div>
+  <div class="notice warn"><p><strong>Importante:</strong> la condición de venta puede variar según el país, la presentación y la normativa vigente. Confirma siempre con el Farmacéutico Regente.</p></div>
+  <div class="result-count" id="count" aria-live="polite"></div>
+  <div class="med-grid" id="results"></div>
+</div>
+</main>
+<footer class="footer">
+  <div class="container">
+    <p><strong>FarmaGuía</strong> es material educativo para estudiantes y asistentes de farmacia. No sustituye la indicación del médico ni la orientación del Farmacéutico Regente.</p>
+    <p>Usa la información con responsabilidad: ante cualquier duda sobre un medicamento, dosis o interacción, consulta a un profesional de la salud. La condición de venta puede variar según el país y la normativa vigente.</p>
+  </div>
+</footer>
+<script>
+(function () {
+  'use strict';
+  var KEY_THEME = 'farmaguia_theme', KEY_FONT = 'farmaguia_font_scale';
 
-  <footer>
-    <p><strong>FarmaGuía</strong> — Guía práctica y sencilla sobre medicamentos y farmacia.</p>
-    <p style="margin-top:4px; font-size:0.8rem;">Información educativa de consulta rápida. Ante cualquier duda médica, consulta siempre con un profesional de la salud.</p>
-  </footer>
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function norm(s) { return String(s == null ? '' : s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
-  <script>
-    (function() {
-      // 1. Menú desplegable (☰)
-      const menuBtn = document.getElementById("menuToggleBtn");
-      const drawer = document.getElementById("navDropdownDrawer");
+  var FG = window.FG = { $: $, $$: $$, norm: norm, esc: esc };
 
-      if (menuBtn && drawer) {
-        menuBtn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          const isOpen = drawer.classList.toggle("open");
-          menuBtn.setAttribute("aria-expanded", String(isOpen));
-        });
+  /* ---------- Glosario de siglas de récipes (30) ---------- */
+  var GLOSS = [
+    ['Vías de administración', 'Vía oral', 'VO', 'Se traga con agua. Es la vía más usada. Ej.: "Amoxicilina 500 mg VO c/8h".'],
+    ['Vías de administración', 'Vía sublingual', 'SL', 'Se coloca debajo de la lengua hasta que se disuelva; no se traga ni se mastica.'],
+    ['Vías de administración', 'Vía intramuscular', 'IM', 'Inyección dentro del músculo (glúteo, deltoides o muslo). La aplica personal capacitado.'],
+    ['Vías de administración', 'Vía intravenosa', 'IV', 'Directo a la vena; el efecto es inmediato. Solo personal de salud capacitado.'],
+    ['Vías de administración', 'Vía subcutánea', 'SC', 'Inyección bajo la piel. Es la vía habitual de insulinas y heparinas.'],
+    ['Vías de administración', 'Vía intradérmica', 'ID', 'Inyección superficial dentro de la piel; se usa en pruebas cutáneas y algunas vacunas.'],
+    ['Vías de administración', 'Uso tópico', 'TOP', 'Se aplica sobre la piel: cremas, pomadas, geles o lociones.'],
+    ['Vías de administración', 'Vía oftálmica', 'OFT', 'Se aplica en los ojos (colirios y ungüentos oftálmicos). Debe ser un producto estéril.'],
+    ['Vías de administración', 'Vía ótica', 'OT', 'Se aplica en los oídos mediante gotas.'],
+    ['Vías de administración', 'Vía nasal', 'NAS', 'Se aplica en la nariz: gotas o aerosoles nasales.'],
+    ['Vías de administración', 'Vía inhalatoria', 'INH', 'Se inhala hacia los pulmones con inhalador o nebulizador.'],
+    ['Vías de administración', 'Vía rectal', 'VR', 'Se introduce por el recto: supositorios o enemas.'],
+    ['Vías de administración', 'Vía vaginal', 'VV', 'Se introduce en la vagina: óvulos, cremas o tabletas vaginales.'],
+    ['Frecuencia y horarios', 'Cada 6 horas', 'c/6h', 'Cuatro tomas al día, separadas por 6 horas (ej.: 6 a. m., 12 m., 6 p. m., 12 a. m.).'],
+    ['Frecuencia y horarios', 'Cada 8 horas', 'c/8h', 'Tres tomas al día, separadas por 8 horas (ej.: 6 a. m., 2 p. m., 10 p. m.).'],
+    ['Frecuencia y horarios', 'Cada 12 horas', 'c/12h', 'Dos tomas al día, separadas por 12 horas (ej.: 8 a. m. y 8 p. m.).'],
+    ['Frecuencia y horarios', 'Cada 24 horas', 'c/24h', 'Una toma al día, siempre a la misma hora.'],
+    ['Frecuencia y horarios', 'Si es necesario', 'SOS', 'Se usa solo cuando aparece el síntoma (dolor, fiebre), respetando el intervalo y la dosis máxima diaria.'],
+    ['Frecuencia y horarios', 'Antes de las comidas', 'a.c.', 'Del latín ante cibum: se toma antes de comer, por lo general con el estómago vacío.'],
+    ['Frecuencia y horarios', 'Después de las comidas', 'p.c.', 'Del latín post cibum: se toma después de comer.'],
+    ['Frecuencia y horarios', 'Dosis única', 'DU', 'Se administra una sola vez y no se repite salvo nueva indicación.'],
+    ['Formas y unidades', 'Tableta', 'tab.', 'Forma sólida oral comprimida. Ej.: "1 tab. c/12h".'],
+    ['Formas y unidades', 'Cápsula', 'cáps.', 'Envoltura (gelatina) que contiene el medicamento; se traga entera.'],
+    ['Formas y unidades', 'Ampolla', 'amp.', 'Envase de vidrio o plástico de un solo uso con solución inyectable.'],
+    ['Formas y unidades', 'Suspensión', 'susp.', 'Líquido con partículas sin disolver; se debe agitar antes de cada toma.'],
+    ['Formas y unidades', 'Jarabe', 'jbe.', 'Solución líquida azucarada para tomar con dosificador.'],
+    ['Formas y unidades', 'Gotas', 'gts.', 'Se cuentan con el gotero del envase (orales, oftálmicas, óticas o nasales).'],
+    ['Formas y unidades', 'Miligramo', 'mg', 'Unidad de peso para la dosis: 1 g equivale a 1.000 mg.'],
+    ['Formas y unidades', 'Mililitro', 'mL', 'Unidad de volumen para líquidos: una cucharadita equivale a unos 5 mL.'],
+    ['Formas y unidades', 'Cantidad suficiente para', 'c.s.p.', 'Se usa en fórmulas magistrales: completar hasta la cantidad total indicada.']
+  ];
 
-        document.addEventListener("click", (e) => {
-          if (drawer.classList.contains("open") && !drawer.contains(e.target) && !menuBtn.contains(e.target)) {
-            drawer.classList.remove("open");
-            menuBtn.setAttribute("aria-expanded", "false");
-          }
-        });
+  var modal, lastFocus = null, drawer, menuBtn;
 
-        document.addEventListener("keydown", (e) => {
-          if (e.key === "Escape") {
-            drawer.classList.remove("open");
-            menuBtn.setAttribute("aria-expanded", "false");
-            const modal = document.getElementById("glossaryModal");
-            if (modal) modal.classList.remove("open");
-          }
-        });
+  function renderGlossary(q) {
+    var list = $('#glossaryList'), count = $('#glossaryCount'), nq = norm(q).trim();
+    var items = GLOSS.filter(function (g) {
+      return !nq || norm(g[1] + ' ' + g[2] + ' ' + g[3] + ' ' + g[0]).indexOf(nq) !== -1;
+    });
+    var html = '', last = '';
+    items.forEach(function (g) {
+      if (g[0] !== last) { html += '<div class="gloss-group">' + esc(g[0]) + '</div>'; last = g[0]; }
+      html += '<div class="gloss-item"><strong>' + esc(g[1]) + ' (' + esc(g[2]) + ')</strong><span>' + esc(g[3]) + '</span></div>';
+    });
+    if (!items.length) html = '<div class="empty">No hay siglas que coincidan con "' + esc(q) + '". Prueba con otra palabra.</div>';
+    list.innerHTML = html;
+    count.textContent = items.length + ' de ' + GLOSS.length + ' siglas';
+  }
+  function openGlossary() {
+    setDrawer(false);
+    lastFocus = document.activeElement;
+    modal.hidden = false;
+    document.body.classList.add('modal-open');
+    var s = $('#glossarySearch'); s.value = '';
+    renderGlossary('');
+    setTimeout(function () { s.focus(); }, 30);
+  }
+  function closeGlossary() {
+    modal.hidden = true;
+    document.body.classList.remove('modal-open');
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  function setDrawer(open) {
+    if (!drawer) return;
+    drawer.hidden = !open;
+    menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
+  /* ---------- Tema y tamaño de letra ---------- */
+  function applyTheme(t) {
+    if (t === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+    else document.documentElement.removeAttribute('data-theme');
+    var b = $('#themeToggle');
+    if (b) { b.textContent = t === 'dark' ? '☀️ Tema claro' : '🌙 Tema oscuro'; b.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false'); }
+    var m = $('meta[name="theme-color"]'); if (m) m.setAttribute('content', t === 'dark' ? '#0b1220' : '#0f4c81');
+  }
+  function applyFont(p) {
+    p = parseInt(p, 10);
+    if ([90, 100, 112].indexOf(p) < 0) p = 100;
+    document.documentElement.style.fontSize = p + '%';
+    $$('[data-scale]').forEach(function (b) {
+      var on = parseInt(b.getAttribute('data-scale'), 10) === p;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  /* ---------- Acordeón de tarjetas ---------- */
+  FG.cards = function () { return $$('.acc-card'); };
+  FG.visibleCards = function () { return FG.cards().filter(function (c) { return !c.hidden; }); };
+  FG.setCard = function (card, open) {
+    var btn = $('.acc-toggle', card), body = $('.acc-body', card), lab = $('.acc-btn', card);
+    body.hidden = !open;
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    card.classList.toggle('open', open);
+    lab.textContent = open ? '− Guardar' : '+ Ver';
+  };
+  FG.openById = function (id, scroll) {
+    var c = document.getElementById(id);
+    if (!c || !c.classList.contains('acc-card')) return false;
+    FG.cards().forEach(function (x) { x.hidden = false; FG.setCard(x, x === c); });
+    var sel = $('#groupSelector'); if (sel) sel.value = 'c:' + id;
+    if (scroll) {
+      setTimeout(function () {
+        c.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+        c.classList.add('flash');
+        setTimeout(function () { c.classList.remove('flash'); }, 1800);
+      }, 90);
+    }
+    return true;
+  };
+  FG.initSelector = function (groups) {
+    var sel = $('#groupSelector'); if (!sel) return;
+    var cards = FG.cards();
+    var html = '<option value="all">Todas las fichas (guardadas)</option>';
+    if (groups && groups.length) {
+      html += '<optgroup label="Filtrar por grupo">';
+      groups.forEach(function (g) { html += '<option value="g:' + esc(g.id) + '">' + esc(g.label) + '</option>'; });
+      html += '</optgroup>';
+    }
+    html += '<optgroup label="Abrir una ficha">';
+    cards.forEach(function (c) { html += '<option value="c:' + esc(c.id) + '">' + esc($('.acc-title', c).textContent) + '</option>'; });
+    html += '</optgroup>';
+    sel.innerHTML = html;
+    sel.addEventListener('change', function () {
+      var v = sel.value;
+      if (v === 'all') {
+        FG.cards().forEach(function (c) { c.hidden = false; FG.setCard(c, false); });
+      } else if (v.indexOf('g:') === 0) {
+        var g = v.slice(2);
+        FG.cards().forEach(function (c) { c.hidden = c.getAttribute('data-group') !== g; FG.setCard(c, false); });
+      } else {
+        FG.openById(v.slice(2), true);
       }
+    });
+    var bc = $('#btnCollapseAll'), be = $('#btnExpandAll');
+    if (bc) bc.addEventListener('click', function () { FG.visibleCards().forEach(function (c) { FG.setCard(c, false); }); });
+    if (be) be.addEventListener('click', function () { FG.visibleCards().forEach(function (c) { FG.setCard(c, true); }); });
+  };
+  FG.initHash = function () {
+    function go() {
+      var id = ''; try { id = decodeURIComponent((location.hash || '').slice(1)); } catch (e) {}
+      if (id) FG.openById(id, true);
+    }
+    go();
+    window.addEventListener('hashchange', go);
+  };
+  FG.links = function (arr) {
+    if (!arr || !arr.length) return '';
+    return '<div class="links">' + arr.map(function (l) {
+      return '<a class="link-chip" href="' + esc(l[0]) + '">' + esc(l[1]) + ' →</a>';
+    }).join('') + '</div>';
+  };
+  FG.kv = function (label, value) {
+    if (value == null || value === '') return '';
+    return '<div class="kv"><div class="k">' + esc(label) + '</div><div class="v">' + esc(Array.isArray(value) ? value.join(', ') : value) + '</div></div>';
+  };
+  FG.card = function (o) {
+    return '<article class="acc-card" id="' + esc(o.id) + '" data-group="' + esc(o.group || '') + '">' +
+      '<h3 class="acc-head"><button class="acc-toggle" type="button" aria-expanded="false" aria-controls="' + esc(o.id) + '-body">' +
+      '<span class="acc-title-wrap">' + (o.tag ? '<span class="acc-tag">' + esc(o.tag) + '</span>' : '') +
+      '<span class="acc-title">' + esc(o.title) + '</span></span><span class="acc-btn">+ Ver</span></button></h3>' +
+      '<div class="acc-body" id="' + esc(o.id) + '-body" hidden>' + o.body + '</div></article>';
+  };
 
-      // 2. Tema Claro / Oscuro con persistencia en localStorage
-      const themeBtn = document.getElementById("themeToggleBtn");
-      const themeLabel = document.getElementById("themeToggleLabel");
-      const themeBadge = document.getElementById("themeToggleBadge");
-
-      function syncThemeUI() {
-        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-        if (themeLabel) themeLabel.textContent = isDark ? "Tema claro" : "Tema oscuro";
-        if (themeBadge) themeBadge.textContent = isDark ? "Activar" : "Activar";
-      }
-
-      syncThemeUI();
-
-      if (themeBtn) {
-        themeBtn.addEventListener("click", () => {
-          const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-          if (isDark) {
-            document.documentElement.removeAttribute("data-theme");
-            try { localStorage.setItem("farmaguia_theme", "light"); } catch (e) {}
-          } else {
-            document.documentElement.setAttribute("data-theme", "dark");
-            try { localStorage.setItem("farmaguia_theme", "dark"); } catch (e) {}
-          }
-          syncThemeUI();
-        });
-      }
-
-      // 3. Tamaño de texto (A-, A, A+) con persistencia en localStorage
-      const fontBtns = Array.from(document.querySelectorAll(".font-btn"));
-      function applyFontScale(scale) {
-        document.documentElement.style.fontSize = scale + "%";
-        fontBtns.forEach(b => b.classList.toggle("active", b.dataset.scale === String(scale)));
-        try { localStorage.setItem("farmaguia_font_scale", String(scale)); } catch (e) {}
-      }
-
-      let initialScale = "100";
-      try {
-        initialScale = localStorage.getItem("farmaguia_font_scale") || "100";
-      } catch (e) {}
-      fontBtns.forEach(b => b.classList.toggle("active", b.dataset.scale === initialScale));
-
-      fontBtns.forEach(btn => {
-        btn.addEventListener("click", () => applyFontScale(btn.dataset.scale));
+  /* ---------- Comparador A vs B ---------- */
+  FG.initCompare = function (items, props) {
+    var a = $('#cmpA'), b = $('#cmpB'), out = $('#cmpOut'), tg = $('#cmpToggle');
+    if (!a || !items.length) return;
+    var opts = items.map(function (it, i) { return '<option value="' + i + '">' + esc(it.nombre) + '</option>'; }).join('');
+    a.innerHTML = opts; b.innerHTML = opts;
+    a.value = '0'; b.value = String(Math.min(1, items.length - 1));
+    function val(v) { return Array.isArray(v) ? v.join(', ') : v; }
+    function render() {
+      var A = items[+a.value], B = items[+b.value];
+      var h = '<table class="cmp-table"><thead><tr><th scope="col">Característica</th><th scope="col">' + esc(A.nombre) +
+        '</th><th scope="col">' + esc(B.nombre) + '</th></tr></thead><tbody>';
+      props.forEach(function (p) {
+        h += '<tr><th scope="row">' + esc(p[1]) + '</th><td>' + esc(val(A[p[0]])) + '</td><td>' + esc(val(B[p[0]])) + '</td></tr>';
       });
+      out.innerHTML = h + '</tbody></table>';
+    }
+    function setVisible(v) {
+      out.hidden = !v;
+      tg.textContent = v ? 'Ocultar comparación' : 'Mostrar comparación';
+      tg.setAttribute('aria-expanded', v ? 'true' : 'false');
+    }
+    function change() { render(); setVisible(true); }
+    a.addEventListener('change', change);
+    b.addEventListener('change', change);
+    tg.addEventListener('click', function () { setVisible(out.hidden); });
+    render(); setVisible(true);
+  };
 
-      // 4. Glosario de Siglas de Récipes (abreviaturas al final entre paréntesis)
-      const GLOSSARY_DATA = [
-        { term: "Vía Oral (VO)", desc: "El medicamento se administra por la boca y se traga (tabletas, cápsulas, jarabes o suspensiones)." },
-        { term: "Vía Sublingual (SL)", desc: "La tableta se coloca debajo de la lengua hasta disolverse por completo, sin tragar ni masticar." },
-        { term: "Vía Intramuscular (IM)", desc: "Inyección aplicada profundamente en el tejido muscular (generalmente glúteo o músculo deltoides)." },
-        { term: "Vía Intravenosa (IV)", desc: "Administración directa dentro de una vena mediante inyección o infusión (suero)." },
-        { term: "Vía Subcutánea (SC)", desc: "Inyección aplicada en la capa de tejido graso justo debajo de la piel (ej. insulinas y vacunas)." },
-        { term: "Vía Intradérmica (ID)", desc: "Aplicación muy superficial dentro de la dermis (pruebas de sensibilidad, tuberculina o BCG)." },
-        { term: "Vía Tópica (TOP)", desc: "Aplicación externa directa sobre la piel (cremas, pomadas, ungüentos, geles o lociones)." },
-        { term: "Vía Oftálmica (OFT)", desc: "Colirios o ungüentos aplicados directamente en el saco conjuntival del ojo." },
-        { term: "Vía Ótica (OT)", desc: "Gotas aplicadas en el conducto auditivo externo (oído)." },
-        { term: "Vía Nasal (NAS)", desc: "Gotas o inhaladores atomizados aplicados dentro de las fosas nasales." },
-        { term: "Vía Inhalatoria (INH)", desc: "Aerosoles o nebulizaciones inspiradas por boca o nariz hacia los bronquios y pulmones." },
-        { term: "Vía Rectal (VR)", desc: "Supositorios o enemas administrados a través del recto." },
-        { term: "Vía Vaginal (VV)", desc: "Óvulos, tabletas o cremas administrados dentro de la cavidad vaginal." },
-        { term: "Cada 6 horas (c/6h)", desc: "Tomar o aplicar 4 dosis al día manteniendo intervalos regulares de 6 horas." },
-        { term: "Cada 8 horas (c/8h)", desc: "Tomar o aplicar 3 dosis al día (por ejemplo: 6:00 a.m., 2:00 p.m. y 10:00 p.m.)." },
-        { term: "Cada 12 horas (c/12h)", desc: "Tomar o aplicar 2 dosis al día con 12 horas de diferencia entre cada toma." },
-        { term: "Cada 24 horas (c/24h)", desc: "Una sola dosis al día, tomada siempre a la misma hora." },
-        { term: "Según necesidad / Si hay dolor o fiebre (SOS)", desc: "Administrar únicamente en caso de presentarse el síntoma indicado por el médico." },
-        { term: "Antes de las comidas / En ayunas (a.c.)", desc: "Administrar aproximadamente 30 minutos antes de ingerir alimentos." },
-        { term: "Después de las comidas (p.c.)", desc: "Administrar junto con los alimentos o inmediatamente después de comer para evitar irritación gástrica." },
-        { term: "Dosis única (DU)", desc: "Se administra una sola vez en todo el esquema de tratamiento." },
-        { term: "Tableta / Comprimido (tab.)", desc: "Forma farmacéutica sólida obtenida por compresión de polvos medicamentosos." },
-        { term: "Cápsula (cáps.)", desc: "Cubierta soluble de gelatina que contiene polvo, gránulos o líquido en su interior." },
-        { term: "Ampolla (amp.)", desc: "Envase hermético de vidrio o plástico con líquido estéril inyectable o bebible." },
-        { term: "Suspensión (susp.)", desc: "Preparado líquido con partículas sólidas dispersas; requiere agitarse bien antes de cada toma." },
-        { term: "Jarabe (jbe.)", desc: "Solución líquida oral con alta concentración de azúcar o edulcorante." },
-        { term: "Gotas (gts.)", desc: "Forma líquida dosificada mediante gotero calibrado." },
-        { term: "Miligramos (mg)", desc: "Unidad de peso que indica la cantidad de principio activo por unidad o dosis." },
-        { term: "Mililitros (mL)", desc: "Unidad de volumen equivalente a un centímetro cúbico (cc) usada para medir líquidos." },
-        { term: "Cantidad suficiente para (c.s.p.)", desc: "Indica el volumen o peso total de vehículo o excipiente con el que se completa una fórmula." }
-      ];
+  /* ---------- PWA ---------- */
+  function initPwa() {
+    var t = $('#pwaText'), pill = $('#pwaStatus'); if (!t) return;
+    if (!('serviceWorker' in navigator)) { t.textContent = 'No disponible en este navegador'; return; }
+    navigator.serviceWorker.register('sw.js')
+      .then(function () { return navigator.serviceWorker.ready; })
+      .then(function () { t.textContent = 'Activo offline'; pill.classList.add('on'); })
+      .catch(function () { t.textContent = 'No disponible (requiere https o localhost)'; });
+  }
 
-      const openGlossaryBtn = document.getElementById("openGlossaryBtn");
-      const closeGlossaryBtn = document.getElementById("closeGlossaryBtn");
-      const glossaryModal = document.getElementById("glossaryModal");
-      const glossaryList = document.getElementById("glossaryList");
-      const glossarySearch = document.getElementById("glossarySearchInput");
+  /* ---------- Inicialización global ---------- */
+  function init() {
+    drawer = $('#dropdownDrawer'); menuBtn = $('#menuBtn'); modal = $('#glossaryModal');
 
-      function renderGlossary(filterText) {
-        if (!glossaryList) return;
-        const q = (filterText || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
-        const items = GLOSSARY_DATA.filter(g => {
-          const hay = (g.term + " " + g.desc).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
-          return !q || hay.includes(q);
-        });
-        if (items.length === 0) {
-          glossaryList.innerHTML = `<p style="text-align:center; color:var(--text-muted); padding:20px;">No se encontraron siglas que coincidan con "${filterText}".</p>`;
-          return;
-        }
-        glossaryList.innerHTML = items.map(g => `
-          <div class="glossary-item">
-            <h4>${g.term}</h4>
-            <p>${g.desc}</p>
-          </div>
-        `).join("");
+    var t = null, f = null;
+    try { t = localStorage.getItem(KEY_THEME); f = localStorage.getItem(KEY_FONT); } catch (e) {}
+    applyTheme(t === 'dark' ? 'dark' : 'light');
+    applyFont(f || 100);
+
+    menuBtn.addEventListener('click', function (e) { e.stopPropagation(); setDrawer(drawer.hidden); });
+    document.addEventListener('click', function (e) {
+      if (!drawer.hidden && !drawer.contains(e.target) && !menuBtn.contains(e.target)) setDrawer(false);
+      var tg = e.target.closest && e.target.closest('.acc-toggle');
+      if (tg) { var card = tg.closest('.acc-card'); FG.setCard(card, tg.getAttribute('aria-expanded') !== 'true'); }
+    });
+    $('#themeToggle').addEventListener('click', function () {
+      var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      save(KEY_THEME, next); applyTheme(next);
+    });
+    $$('[data-scale]').forEach(function (b) {
+      b.addEventListener('click', function () { var p = b.getAttribute('data-scale'); save(KEY_FONT, p); applyFont(p); });
+    });
+    $('#openGlossary').addEventListener('click', openGlossary);
+    $('#glossaryClose').addEventListener('click', closeGlossary);
+    $('#glossarySearch').addEventListener('input', function (e) { renderGlossary(e.target.value); });
+    modal.addEventListener('click', function (e) { if (e.target === modal) closeGlossary(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        if (!modal.hidden) closeGlossary();
+        else if (!drawer.hidden) { setDrawer(false); menuBtn.focus(); }
+      } else if (e.key === 'Tab' && !modal.hidden) {
+        var f = $$('button, input, [href], select, [tabindex]:not([tabindex="-1"])', modal).filter(function (x) { return !x.disabled && x.offsetParent !== null; });
+        if (!f.length) return;
+        var first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
       }
+    });
+    window.addEventListener('load', initPwa);
+  }
+  init();
+})();
+</script>
+<script>
 
-      if (openGlossaryBtn && glossaryModal) {
-        openGlossaryBtn.addEventListener("click", () => {
-          if (drawer) drawer.classList.remove("open");
-          if (menuBtn) menuBtn.setAttribute("aria-expanded", "false");
-          glossaryModal.classList.add("open");
-          renderGlossary("");
-          if (glossarySearch) {
-            glossarySearch.value = "";
-            setTimeout(() => glossarySearch.focus(), 60);
-          }
-        });
-      }
+function m(nombre, otros, familia, famId, venta, principio, funcion, presentacion, cuidado, formId) {
+  return { nombre: nombre, otros: otros, familia: familia, famId: famId, venta: venta, principio: principio,
+           funcion: funcion, presentacion: presentacion, cuidado: cuidado, formId: formId };
+}
+var MEDS_DATA = [
+  m('Atamel', 'Acetaminofén, paracetamol', 'Analgésico y antifebril', 'fam-antipireticos', 'libre',
+    'Acetaminofén (paracetamol)', 'Alivia el dolor leve a moderado (cabeza, muscular, dental) y baja la fiebre.',
+    'Tabletas, gotas y jarabe pediátrico (verifica la concentración en el empaque).',
+    'No pasar la dosis máxima diaria: el exceso daña el hígado, sobre todo con alcohol. Revisa que los antigripales no contengan también acetaminofén.', 'frm-tabletas'),
+  m('Tachipirín', 'Acetaminofén, paracetamol (marca comercial)', 'Analgésico y antifebril', 'fam-antipireticos', 'libre',
+    'Acetaminofén (paracetamol)', 'Alivia el dolor leve a moderado y baja la fiebre, incluso en niños.',
+    'Tabletas, gotas y jarabe (verifica la concentración en el empaque).',
+    'En niños, dosificar por peso con el dosificador del producto. No duplicar con otros medicamentos que contengan acetaminofén.', 'frm-jarabes'),
+  m('Ibuprofeno', 'Advil, Motrin (marcas internacionales)', 'Antiinflamatorio (AINE)', 'fam-aines', 'libre',
+    'Ibuprofeno', 'Dolor leve a moderado, fiebre e inflamación (muscular, dental, menstrual).',
+    'Tabletas de 400 y 600 mg; suspensión pediátrica.',
+    'Tomar con alimentos. Evitar en úlcera gástrica, enfermedad renal, alergia a AINEs y en el tercer trimestre del embarazo. No mezclar con otros AINEs.', 'frm-tabletas'),
+  m('Brugesic', 'Ibuprofeno (marca comercial)', 'Antiinflamatorio (AINE)', 'fam-aines', 'libre',
+    'Ibuprofeno', 'Dolor leve a moderado, fiebre e inflamación.',
+    'Tabletas y suspensión (verifica la concentración en el empaque).',
+    'Tomar con alimentos; riesgo de gastritis y de daño renal con uso prolongado. No combinar con aspirina ni otros AINEs.', 'frm-tabletas'),
+  m('Diclofenac', 'Diclofenac sódico, Voltaren (marca internacional)', 'Antiinflamatorio (AINE)', 'fam-aines', 'recipe',
+    'Diclofenac sódico', 'Dolor e inflamación músculo-esquelética, artritis, cólicos y dolor posoperatorio.',
+    'Tabletas de 50 mg, ampollas inyectables (IM) y gel tópico.',
+    'Riesgo gástrico, renal y cardiovascular. Tomar con alimentos; evitar en úlcera o hipertensión mal controlada.', 'frm-tabletas'),
+  m('Cataflam', 'Diclofenac potásico', 'Antiinflamatorio (AINE)', 'fam-aines', 'recipe',
+    'Diclofenac potásico', 'Dolor agudo e inflamación (dental, muscular, menstrual) con inicio de acción rápido.',
+    'Grageas o tabletas de 50 mg.',
+    'Tomar con alimentos; no combinar con otros AINEs. Precaución en gastritis, enfermedad renal y cardiopatías.', 'frm-tabletas'),
+  m('Naproxeno', 'Naproxeno sódico, Flanax (marca internacional)', 'Antiinflamatorio (AINE)', 'fam-aines', 'recipe',
+    'Naproxeno', 'Dolor e inflamación en artritis, lesiones musculares y dolor menstrual.',
+    'Tabletas de 250 y 500 mg.',
+    'Tomar con alimentos; riesgo gástrico y renal. No usar junto con aspirina u otros AINEs.', 'frm-tabletas'),
+  m('Ketoprofeno', 'Ketoprofeno oral y tópico', 'Antiinflamatorio (AINE)', 'fam-aines', 'recipe',
+    'Ketoprofeno', 'Dolor e inflamación músculo-esquelética (artrosis, torceduras, contusiones).',
+    'Cápsulas, tabletas, ampollas y gel tópico.',
+    'El gel puede causar sensibilidad al sol: evitar la exposición solar en la zona tratada. La vía oral tiene riesgo gástrico.', 'frm-geles'),
+  m('Meloxicam', 'Mobic (marca internacional)', 'Antiinflamatorio (AINE)', 'fam-aines', 'recipe',
+    'Meloxicam', 'Dolor e inflamación crónica de artrosis y artritis reumatoide.',
+    'Tabletas de 7,5 y 15 mg.',
+    'Se toma una vez al día con alimentos. Riesgo gástrico, renal y cardiovascular; precaución en adultos mayores.', 'frm-tabletas'),
+  m('Aspirina', 'Ácido acetilsalicílico (AAS)', 'Antiinflamatorio (AINE) / antiagregante', 'fam-aines', 'libre',
+    'Ácido acetilsalicílico', 'Dolor, fiebre e inflamación; en dosis bajas y por indicación médica, previene trombos.',
+    'Tabletas de 100 mg (dosis baja) y de 500 mg.',
+    'Irrita el estómago y aumenta el riesgo de sangrado. No dársela a niños o adolescentes con fiebre viral (síndrome de Reye) ni usarla en embarazo sin indicación.', 'frm-tabletas'),
+  m('Dipirona', 'Metamizol (Novalgina, marca internacional)', 'Analgésico y antifebril', 'fam-antipireticos', 'recipe',
+    'Metamizol sódico', 'Dolor intenso o cólicos y fiebre que no ceden con otros analgésicos.',
+    'Tabletas, gotas y ampollas.',
+    'Raramente causa alteraciones graves de la sangre y reacciones alérgicas; está restringida en algunos países. Dispensar solo con indicación y vigilar alergias.', 'frm-inyectables'),
 
-      if (closeGlossaryBtn && glossaryModal) {
-        closeGlossaryBtn.addEventListener("click", () => glossaryModal.classList.remove("open"));
-        glossaryModal.addEventListener("click", (e) => {
-          if (e.target === glossaryModal) glossaryModal.classList.remove("open");
-        });
-      }
+  m('Amoxicilina', 'Amoxil (marca internacional)', 'Antibiótico (penicilina)', 'fam-antibioticos', 'recipe',
+    'Amoxicilina', 'Infecciones bacterianas de garganta, oído, senos paranasales, vías respiratorias y urinarias.',
+    'Cápsulas o tabletas de 500 mg y suspensión oral.',
+    'Preguntar siempre por alergia a la penicilina. Completar el tratamiento indicado; puede causar diarrea y erupciones.', 'frm-suspensiones'),
+  m('Augmentin', 'Amoxicilina + ácido clavulánico', 'Antibiótico (penicilina)', 'fam-antibioticos', 'recipe',
+    'Amoxicilina + ácido clavulánico', 'Infecciones bacterianas que no responden a amoxicilina sola (sinusitis, oído, respiratorias, piel).',
+    'Tabletas y suspensión oral.',
+    'Contraindicado en alergia a penicilinas. Tomar con comida para reducir el malestar gástrico; puede causar diarrea.', 'frm-tabletas'),
+  m('Azitromicina', 'Zitromax (marca internacional)', 'Antibiótico (macrólido)', 'fam-antibioticos', 'recipe',
+    'Azitromicina', 'Infecciones respiratorias, de garganta, de piel y algunas de transmisión sexual.',
+    'Tabletas de 500 mg y suspensión oral.',
+    'Se usa en esquemas cortos según indicación; no suspender antes de tiempo. Precaución en alergia a macrólidos y en problemas del ritmo cardíaco.', 'frm-tabletas'),
+  m('Ciprofloxacina', 'Cipro (marca internacional)', 'Antibiótico (quinolona)', 'fam-antibioticos', 'recipe',
+    'Ciprofloxacina', 'Infecciones urinarias, intestinales y respiratorias.',
+    'Tabletas de 500 mg.',
+    'No tomar junto con lácteos, antiácidos o hierro (separar varias horas). Riesgo de tendinitis y de sensibilidad al sol; evitar en embarazo y en niños salvo indicación.', 'frm-tabletas'),
+  m('Cefadroxilo', 'Cefalosporina de primera generación', 'Antibiótico (cefalosporina)', 'fam-antibioticos', 'recipe',
+    'Cefadroxilo', 'Infecciones de garganta, piel y vías urinarias.',
+    'Cápsulas o tabletas de 500 mg y suspensión oral.',
+    'Puede haber alergia cruzada con penicilinas. Completar el tratamiento; puede causar molestias digestivas.', 'frm-capsulas'),
+  m('Albendazol', 'Zentel (marca internacional)', 'Antiparasitario', 'fam-antiparasitarios', 'libre',
+    'Albendazol', 'Parásitos intestinales (lombrices, oxiuros, anquilostomas).',
+    'Tabletas de 400 mg y suspensión oral.',
+    'Evitar en embarazo. Se absorbe mejor con una comida con grasa. En algunos lugares se exige récipe; repetir el esquema solo si se indica.', 'frm-tabletas'),
+  m('Metronidazol', 'Flagyl (marca internacional)', 'Antiparasitario / antimicrobiano', 'fam-antiparasitarios', 'recipe',
+    'Metronidazol', 'Infecciones por amebas, giardia y tricomonas, y por bacterias anaerobias.',
+    'Tabletas de 250 y 500 mg, suspensión y óvulos.',
+    'No consumir alcohol durante el tratamiento ni días después: causa náuseas y vómitos intensos. Puede dejar sabor metálico.', 'frm-tabletas'),
+  m('Fluconazol', 'Diflucan (marca internacional)', 'Antimicótico', 'fam-antiparasitarios', 'recipe',
+    'Fluconazol', 'Infecciones por hongos: candidiasis vaginal u oral y micosis de piel y uñas.',
+    'Cápsulas de 50, 100 y 150 mg.',
+    'Interactúa con varios medicamentos (por ejemplo, anticoagulantes). Evitar en embarazo; puede afectar el hígado.', 'frm-capsulas'),
 
-      if (glossarySearch) {
-        glossarySearch.addEventListener("input", () => renderGlossary(glossarySearch.value));
-      }
+  m('Omeprazol', 'Inhibidor de la bomba de protones (IBP)', 'Protector gástrico (IBP)', 'fam-gastroprotectores', 'recipe',
+    'Omeprazol', 'Gastritis, úlcera y reflujo gastroesofágico (agruras).',
+    'Cápsulas de 20 mg.',
+    'Tomar en ayunas, unos 30 minutos antes de comer, y tragar la cápsula entera. El uso prolongado requiere control médico. En algunos países la dosis de 20 mg se vende sin récipe para cursos cortos.', 'frm-capsulas'),
+  m('Esomeprazol', 'Nexium (marca internacional)', 'Protector gástrico (IBP)', 'fam-gastroprotectores', 'recipe',
+    'Esomeprazol', 'Reflujo gastroesofágico, úlcera y protección del estómago.',
+    'Tabletas o cápsulas de 20 y 40 mg.',
+    'Tomar en ayunas y entero. El uso prolongado puede reducir la absorción de vitamina B12, hierro, calcio y magnesio.', 'frm-tabletas'),
+  m('Pantoprazol', 'Inhibidor de la bomba de protones (IBP)', 'Protector gástrico (IBP)', 'fam-gastroprotectores', 'recipe',
+    'Pantoprazol', 'Reflujo, gastritis, úlcera y protección gástrica durante tratamientos con AINEs.',
+    'Tabletas de 20 y 40 mg.',
+    'No triturar ni masticar (tiene cubierta entérica). Tomar en ayunas; el uso prolongado requiere control médico.', 'frm-tabletas'),
+  m('Buscapina', 'Butilbromuro de hioscina', 'Antiespasmódico', 'fam-antiespasmodicos', 'libre',
+    'Butilbromuro de hioscina', 'Cólicos y espasmos del estómago, intestino, vías biliares o menstruales.',
+    'Grageas de 10 mg, gotas y ampollas.',
+    'Evitar en glaucoma de ángulo cerrado, obstrucción intestinal y problemas de próstata. Puede causar boca seca y visión borrosa.', 'frm-tabletas'),
+  m('Metoclopramida', 'Plasil (marca internacional)', 'Antiemético', 'fam-antiespasmodicos', 'recipe',
+    'Metoclopramida', 'Náuseas, vómitos y lentitud del vaciado gástrico.',
+    'Tabletas de 10 mg, gotas y ampollas.',
+    'Uso breve. Puede causar somnolencia y movimientos involuntarios, sobre todo en niños y adultos mayores; evitar si hay obstrucción intestinal.', 'frm-tabletas'),
+  m('Loperamida', 'Imodium (marca internacional)', 'Antidiarreico', 'fam-antiespasmodicos', 'libre',
+    'Loperamida', 'Diarrea aguda sin fiebre ni sangre en las heces.',
+    'Cápsulas o tabletas de 2 mg.',
+    'No usar con fiebre alta o sangre en las heces, ni en niños pequeños sin indicación. Reponer líquidos; consultar si la diarrea dura más de 48 horas.', 'frm-capsulas'),
+  m('Enterogermina', 'Bacillus clausii (probiótico)', 'Probiótico (apoyo en diarrea)', 'fam-antiespasmodicos', 'libre',
+    'Esporas de Bacillus clausii', 'Equilibra la flora intestinal durante o después de una diarrea o de un tratamiento con antibióticos.',
+    'Viales bebibles (ampollas) y cápsulas.',
+    'No es un antidiarreico inmediato. No mezclar con líquidos calientes; consultar si hay fiebre o diarrea persistente.', 'frm-jarabes'),
 
-      // 5. Registro de Service Worker para soporte sin conexión (GitHub Pages)
-      const offlineStatusText = document.getElementById("offlineStatusText");
-      if ("serviceWorker" in navigator) {
-        window.addEventListener("load", () => {
-          navigator.serviceWorker.register("./sw.js").then(() => {
-            if (offlineStatusText) offlineStatusText.textContent = "Activo offline";
-          }).catch(() => {
-            if (offlineStatusText) offlineStatusText.textContent = "Disponible en web";
-          });
-        });
-      }
-    })();
-  </script>
+  m('Loratadina', 'Claritin (marca internacional)', 'Antihistamínico', 'fam-antihistaminicos', 'libre',
+    'Loratadina', 'Alergias: rinitis, estornudos, picazón y urticaria.',
+    'Tabletas de 10 mg y jarabe.',
+    'Produce poca somnolencia. Precaución en enfermedad del hígado. Una reacción alérgica grave es una urgencia médica.', 'frm-tabletas'),
+  m('Cetirizina', 'Zyrtec (marca internacional)', 'Antihistamínico', 'fam-antihistaminicos', 'libre',
+    'Cetirizina', 'Rinitis alérgica y urticaria.',
+    'Tabletas de 10 mg, gotas y jarabe.',
+    'Puede dar somnolencia en algunas personas: evitar alcohol y precaución al conducir.', 'frm-tabletas'),
+  m('Desloratadina', 'Aerius (marca internacional)', 'Antihistamínico', 'fam-antihistaminicos', 'libre',
+    'Desloratadina', 'Rinitis alérgica y urticaria crónica.',
+    'Tabletas de 5 mg y jarabe.',
+    'Suele causar poca somnolencia. Consultar en enfermedad del hígado o de los riñones.', 'frm-tabletas'),
+  m('Clorfeniramina', 'Clorfenamina', 'Antihistamínico (primera generación)', 'fam-antihistaminicos', 'libre',
+    'Maleato de clorfeniramina', 'Alergias y resfriado con estornudos y secreción nasal.',
+    'Tabletas de 4 mg y jarabe.',
+    'Causa somnolencia y boca seca: evitar conducir y el alcohol. Precaución en glaucoma y en problemas de próstata.', 'frm-tabletas'),
+  m('Salbutamol', 'Ventolin (marca internacional)', 'Broncodilatador', 'fam-broncodilatadores', 'recipe',
+    'Salbutamol', 'Alivio rápido (rescate) del asma y del broncoespasmo.',
+    'Inhalador (aerosol) de 100 mcg por disparo, solución para nebulizar y jarabe.',
+    'Abre los bronquios pero no controla la inflamación. Puede causar temblor y palpitaciones. Si se necesita con frecuencia, consultar al médico.', 'frm-aerosoles'),
+  m('Ambroxol', 'Mucosolvan (marca internacional)', 'Mucolítico', 'fam-broncodilatadores', 'libre',
+    'Clorhidrato de ambroxol', 'Facilita expulsar las flemas en la tos con secreciones.',
+    'Jarabe, gotas y tabletas.',
+    'Beber abundante líquido. Precaución en úlcera gástrica. No combinar con antitusivos que supriman la tos sin indicación.', 'frm-jarabes'),
+  m('Teragrip', 'Antigripal combinado', 'Antigripal (combinación)', 'fam-antihistaminicos', 'libre',
+    'Combinación de acetaminofén, antihistamínico y descongestionante (verifica la fórmula exacta en el empaque)',
+    'Alivia fiebre, dolor de cuerpo, congestión y estornudos del resfriado.',
+    'Tabletas o cápsulas y jarabe (varía según la presentación).',
+    'No tomar con otros productos que contengan acetaminofén. Puede dar sueño y subir la presión: precaución en hipertensos, cardiópatas y glaucoma.', 'frm-tabletas'),
+
+  m('Losartán', 'Cozaar (marca internacional)', 'Antihipertensivo (ARA II)', 'fam-antihipertensivos', 'recipe',
+    'Losartán potásico', 'Hipertensión arterial y protección de los riñones en personas con diabetes.',
+    'Tabletas de 50 y 100 mg.',
+    'Contraindicado en embarazo. Se vigilan potasio y función renal. Puede causar mareo al levantarse; no suspender sin indicación.', 'frm-tabletas'),
+  m('Enalapril', 'Inhibidor de la ECA (IECA)', 'Antihipertensivo (IECA)', 'fam-antihipertensivos', 'recipe',
+    'Maleato de enalapril', 'Hipertensión arterial e insuficiencia cardíaca.',
+    'Tabletas de 5, 10 y 20 mg.',
+    'Tos seca frecuente. Contraindicado en embarazo. Hinchazón de labios, lengua o cara (angioedema) es una urgencia.', 'frm-tabletas'),
+  m('Captopril', 'Inhibidor de la ECA (IECA)', 'Antihipertensivo (IECA)', 'fam-antihipertensivos', 'recipe',
+    'Captopril', 'Hipertensión arterial e insuficiencia cardíaca.',
+    'Tabletas de 25 y 50 mg.',
+    'Se toma con el estómago vacío (una hora antes de comer). Tos seca y sabor metálico; contraindicado en embarazo. No usar como autotratamiento de una crisis hipertensiva.', 'frm-tabletas'),
+  m('Amlodipino', 'Norvasc (marca internacional)', 'Antihipertensivo (calcioantagonista)', 'fam-antihipertensivos', 'recipe',
+    'Besilato de amlodipino', 'Hipertensión arterial y angina de pecho.',
+    'Tabletas de 5 y 10 mg.',
+    'Puede causar hinchazón de tobillos, enrojecimiento y dolor de cabeza. No suspender de forma brusca.', 'frm-tabletas'),
+  m('Metformina', 'Glucophage (marca internacional)', 'Antidiabético oral', 'fam-hipoglucemiantes', 'recipe',
+    'Clorhidrato de metformina', 'Diabetes tipo 2: reduce la glucosa en sangre.',
+    'Tabletas de 500, 850 y 1000 mg.',
+    'Tomar con las comidas para reducir las molestias digestivas. Consultar ante vómitos, deshidratación o enfermedad renal; riesgo raro de acidosis láctica.', 'frm-tabletas'),
+  m('Glibenclamida', 'Sulfonilurea', 'Antidiabético oral', 'fam-hipoglucemiantes', 'recipe',
+    'Glibenclamida', 'Diabetes tipo 2: estimula al páncreas a liberar insulina.',
+    'Tabletas de 5 mg.',
+    'Riesgo de hipoglucemia (sudor, temblor, mareo, confusión): no saltarse comidas. Mayor riesgo en adultos mayores; evitar alcohol.', 'frm-tabletas'),
+  m('Atorvastatina', 'Lipitor (marca internacional)', 'Hipolipemiante (estatina)', 'fam-antihipertensivos', 'recipe',
+    'Atorvastatina cálcica', 'Colesterol y triglicéridos elevados; prevención cardiovascular.',
+    'Tabletas de 10, 20 y 40 mg.',
+    'Avisar si hay dolor o debilidad muscular intensos. Contraindicada en embarazo y en enfermedad hepática activa; evitar el exceso de jugo de toronja.', 'frm-tabletas'),
+
+  m('Clotrimazol', 'Canesten (marca internacional)', 'Antimicótico', 'fam-antiparasitarios', 'libre',
+    'Clotrimazol', 'Hongos de la piel (pie de atleta, tiña) y candidiasis vaginal.',
+    'Crema al 1 %, solución y óvulos vaginales.',
+    'Uso externo: aplicar sobre piel limpia y seca. Mantener el tratamiento el tiempo indicado aunque mejore; suspender si hay irritación.', 'frm-cremas'),
+  m('Ácido Fólico', 'Vitamina B9, folato', 'Vitaminas y suplementos', '', 'libre',
+    'Ácido fólico', 'Previene la anemia por falta de folato y los defectos del tubo neural en el embarazo.',
+    'Tabletas de 0,4 mg, 1 mg y 5 mg.',
+    'La dosis la define el médico (la de 5 mg suele requerir indicación). Puede ocultar una deficiencia de vitamina B12; no confundir con B12.', 'frm-tabletas'),
+  m('Suero Oral', 'Sales de rehidratación oral (SRO)', 'Rehidratación (apoyo en diarrea)', 'fam-antiespasmodicos', 'libre',
+    'Glucosa, sodio, potasio y citrato', 'Previene y trata la deshidratación por diarrea y vómitos.',
+    'Sobres en polvo para disolver y soluciones listas para beber.',
+    'Preparar con la cantidad exacta de agua potable indicada en el sobre. Dar a sorbos y desechar lo preparado a las 24 horas. Si hay deshidratación grave, ir a urgencias.', 'frm-polvos')
+];
+
+var EJEMPLOS = ['Atamel', 'Ibuprofeno', 'Amoxicilina', 'Omeprazol', 'Buscapina', 'Loratadina', 'Losartán', 'Metformina', 'Teragrip'];
+var ventaFilter = 'todos';
+var input = FG.$('#q'), resultsEl = FG.$('#results'), countEl = FG.$('#count');
+
+function haystack(d) { return FG.norm([d.nombre, d.otros, d.familia, d.principio, d.funcion].join(' ')); }
+MEDS_DATA.forEach(function (d) { d._h = haystack(d); });
+MEDS_DATA.sort(function (a, b) { return a.nombre.localeCompare(b.nombre, 'es'); });
+
+function card(d) {
+  var libre = d.venta === 'libre';
+  var links = [];
+  if (d.famId) links.push(['familias.html#' + d.famId, 'Ver familia']);
+  links.push(['formas.html' + (d.formId ? '#' + d.formId : ''), 'Ver forma farmacéutica']);
+  return '<article class="med-card">' +
+    '<div class="med-top"><div><h3>' + FG.esc(d.nombre) + '</h3><p class="med-otros">' + FG.esc(d.otros) + '</p></div>' +
+    '<span class="badge ' + (libre ? 'badge-libre' : 'badge-recipe') + '">' + (libre ? 'Venta libre' : 'Requiere récipe médico') + '</span></div>' +
+    '<div class="kv"><div class="k">Familia</div><div class="v">' + FG.esc(d.familia) + '</div></div>' +
+    '<div class="kv"><div class="k">Principio activo</div><div class="v">' + FG.esc(d.principio) + '</div></div>' +
+    '<div class="kv"><div class="k">¿Para qué sirve?</div><div class="v">' + FG.esc(d.funcion) + '</div></div>' +
+    '<div class="kv"><div class="k">Presentación</div><div class="v">' + FG.esc(d.presentacion) + '</div></div>' +
+    '<div class="cuidado"><div class="k">Cuidado al dispensar</div>' + FG.esc(d.cuidado) + '</div>' +
+    FG.links(links) + '</article>';
+}
+
+function run() {
+  var tokens = FG.norm(input.value).split(/\s+/).filter(Boolean);
+  var list = MEDS_DATA.filter(function (d) {
+    if (ventaFilter !== 'todos' && d.venta !== ventaFilter) return false;
+    return tokens.every(function (t) { return d._h.indexOf(t) !== -1; });
+  });
+  countEl.textContent = list.length === 1 ? '1 medicamento encontrado' : list.length + ' medicamentos encontrados';
+  resultsEl.innerHTML = list.length ? list.map(card).join('') :
+    '<div class="empty" style="grid-column:1/-1"><strong>No encontramos coincidencias.</strong><br>Prueba con otro nombre, la marca comercial, el principio activo o para qué se usa (ej.: "fiebre", "alergia").</div>';
+}
+
+document.getElementById('chips').innerHTML = EJEMPLOS.map(function (n) {
+  return '<button class="chip" type="button" data-q="' + FG.esc(n) + '">' + FG.esc(n) + '</button>';
+}).join('');
+document.getElementById('chips').addEventListener('click', function (e) {
+  var b = e.target.closest('.chip'); if (!b) return;
+  input.value = b.getAttribute('data-q'); run(); input.focus();
+});
+FG.$$('[data-venta]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    ventaFilter = b.getAttribute('data-venta');
+    FG.$$('[data-venta]').forEach(function (x) {
+      var on = x === b; x.classList.toggle('active', on); x.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    run();
+  });
+});
+input.addEventListener('input', run);
+document.getElementById('clearBtn').addEventListener('click', function () {
+  input.value = ''; ventaFilter = 'todos';
+  FG.$$('[data-venta]').forEach(function (x) {
+    var on = x.getAttribute('data-venta') === 'todos'; x.classList.toggle('active', on); x.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  run(); input.focus();
+});
+document.getElementById('searchForm').addEventListener('submit', function (e) { e.preventDefault(); run(); });
+
+var params = new URLSearchParams(location.search);
+if (params.get('q')) input.value = params.get('q');
+run();
+
+</script>
 </body>
 </html>

@@ -1,5 +1,6 @@
+/* FarmaGuía — Service Worker (offline-first) */
 const CACHE_NAME = 'farmaguia-offline-v1';
-const ASSETS_TO_CACHE = [
+const ASSETS = [
   './',
   './index.html',
   './buscador.html',
@@ -13,42 +14,63 @@ const ASSETS_TO_CACHE = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS_TO_CACHE))
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(ASSETS))
+      .then(() => self.skipWaiting())
   );
-  self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((key) => key !== CACHE_NAME)
-          .map((key) => caches.delete(key))
-      )
-    )
+    caches.keys()
+      .then((keys) => Promise.all(
+        keys.filter((k) => k.startsWith('farmaguia-') && k !== CACHE_NAME).map((k) => caches.delete(k))
+      ))
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
+  const req = event.request;
+  if (req.method !== 'GET') return;
 
-  event.respondWith(
-    caches.match(event.request, { ignoreSearch: true }).then((cachedResponse) => {
-      const fetchPromise = fetch(event.request)
-        .then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
-            const responseClone = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put(event.request, responseClone);
-            });
-          }
-          return networkResponse;
-        })
-        .catch(() => cachedResponse);
+  const url = new URL(req.url);
+  const sameOrigin = url.origin === self.location.origin;
+  const isFont = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
+  if (!sameOrigin && !isFont) return;
 
-      return cachedResponse || fetchPromise;
-    })
-  );
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    // ignoreSearch: buscador.html?q=Ibuprofeno debe funcionar sin conexión
+    const cached = await cache.match(req, { ignoreSearch: sameOrigin });
+
+    // Actualiza la caché en segundo plano cuando hay conexión (stale-while-revalidate)
+    const network = fetch(req)
+      .then((res) => {
+        if (res && (res.type === 'opaque' || (res.ok && !res.redirected))) {
+          const key = sameOrigin ? url.origin + url.pathname : req;
+          cache.put(key, res.clone());
+        }
+        return res;
+      })
+      .catch(() => null);
+
+    if (cached) {
+      event.waitUntil(network);
+      return cached;
+    }
+
+    const res = await network;
+    if (res) return res;
+
+    if (req.mode === 'navigate') {
+      const fallback = await cache.match('./index.html');
+      if (fallback) return fallback;
+    }
+    return new Response('Sin conexión', {
+      status: 503,
+      statusText: 'Offline',
+      headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+    });
+  })());
 });
