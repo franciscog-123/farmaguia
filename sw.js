@@ -1,5 +1,5 @@
 /* FarmaGuía — Service Worker (offline-first) */
-const CACHE_NAME = 'farmaguia-offline-v1';
+const CACHE_NAME = 'farmaguia-offline-v2';
 const ASSETS = [
   './',
   './index.html',

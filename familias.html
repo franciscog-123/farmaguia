@@ -204,6 +204,12 @@ select{max-width:100%}
 .badge-libre{background:var(--success-bg);color:var(--success-text);border-color:var(--success-border)}
 .badge-recipe{background:var(--danger-bg);color:var(--danger-text);border-color:var(--danger-border)}
 .med-card .kv{margin:0;font-size:.93rem}
+.pres-list{list-style:none;margin:.3rem 0 0;padding:0;display:grid;gap:.4rem}
+.pres-list li{display:flex;flex-wrap:wrap;gap:.2rem .5rem;align-items:center;font-size:.9rem}
+.pres-list .link-chip,.link-row .link-chip{padding:.22rem .65rem;font-size:.85rem}
+.pres-list li>span{color:var(--text-muted)}
+.link-row{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.3rem}
+.fam-link{font-weight:600}
 .cuidado{padding:.55rem .75rem;border-radius:var(--radius-sm);background:var(--warning-bg);border:1px solid var(--warning-border);color:var(--warning-text);font-size:.9rem}
 .cuidado .k{color:inherit;font-weight:700}
 .empty{padding:2rem 1rem;text-align:center;background:var(--surface);border:1px dashed var(--border-strong);border-radius:var(--radius);color:var(--text-muted)}
@@ -620,9 +626,7 @@ var GRUPOS = [
   { id: 'infeccion', label: 'Infecciones' },
   { id: 'cardio', label: 'Cardiovascular y metabólico' },
   { id: 'gastro', label: 'Digestivo' },
-  { id: 'resp', label: 'Respiratorio y alérgico' },
-  { id: 'suplementos', label: 'Vitaminas y suplementos' },
-  { id: 'miscelaneos', label: 'Misceláneos de farmacia' }
+  { id: 'resp', label: 'Respiratorio y alérgico' }
 ];
 var GRUPO_TXT = {}; GRUPOS.forEach(function (g) { GRUPO_TXT[g.id] = g.label; });
 
@@ -686,19 +690,7 @@ var FAMILIAS_DB = [
     mecanismo: 'El salbutamol relaja el músculo de los bronquios y abre la vía aérea en minutos; los mucolíticos hacen más fluidas las flemas.',
     efectos: 'Temblor, palpitaciones y nerviosismo. Con el uso excesivo, el alivio disminuye y es señal de que hay que consultar.',
     dispensacion: 'Enseñar la técnica: agitar, exhalar, inhalar despacio y aguantar el aire unos 10 segundos; usar espaciador si es posible. Si el inhalador de rescate se usa con mucha frecuencia, derivar al médico.',
-    buscar: 'Salbutamol', rel: ['vias.html#via-inhalatoria', 'Vía inhalatoria'] },
-  { id: 'fam-vitaminas', nombre: 'Vitaminas, Minerales y Suplementos', grupo: 'suplementos',
-    ejemplos: 'Hidrosolubles: complejo B (B1, B6, B12), ácido fólico (B9) y vitamina C. Liposolubles: vitaminas A, D, E y K. Minerales y oligoelementos: hierro (sulfato ferroso), calcio, magnesio, zinc y multivitamínicos.',
-    mecanismo: 'Actúan como coenzimas y cofactores esenciales en el metabolismo celular, la formación de glóbulos rojos, la respuesta inmunitaria, la mineralización ósea y la función neuromuscular. Corrigen o previenen estados carenciales.',
-    efectos: 'Bien tolerados en dosis adecuadas. El hierro suele causar estreñimiento, malestar gástrico y heces oscuras. Las vitaminas liposolubles (A, D, E, K) se acumulan en tejido graso y en exceso producen toxicidad (hipervitaminosis); el exceso de vitamina C puede causar acidez o diarrea.',
-    dispensacion: 'Diferenciar los productos de venta libre de los que requieren indicación (como ácido fólico de 5 mg o presentaciones inyectables). Separar el hierro y el calcio al menos 2 horas de lácteos, café, té, antiácidos, levotiroxina y quinolonas; acompañar el hierro con vitamina C mejora su absorción. En embarazo, respetar la dosis prescrita y evitar megadosis de vitamina A.',
-    buscar: 'Sulfato Ferroso', rel: ['formas.html#frm-tabletas', 'Tabletas y comprimidos'] },
-  { id: 'fam-miscelaneos', nombre: 'Misceláneos y Productos de Apoyo', grupo: 'miscelaneos',
-    ejemplos: 'Material de curación y primeros auxilios (gasas, algodón, vendas, adhesivos, alcohol, agua oxigenada), insumos médicos (jeringas, termómetros, tapabocas) y artículos de higiene o cuidado personal.',
-    mecanismo: 'No ejercen acción farmacológica sistémica ni sustituyen un medicamento; cumplen funciones de protección, antisepsia superficial, medición clínica, administración o higiene básica.',
-    efectos: 'Generalmente seguros. Posible irritación local o dermatitis de contacto por adhesivos, antisépticos o látex en personas sensibles.',
-    dispensacion: 'Aunque no son fármacos, forman parte del inventario cotidiano de la farmacia: verificar integridad del empaque estéril, fecha de vencimiento (en gasas, jeringas o antisépticos) y almacenamiento en lugar limpio y seco.',
-    buscar: 'Suero Oral', rel: ['establecimientos.html#est-comunitaria', 'Farmacia comunitaria'] }
+    buscar: 'Salbutamol', rel: ['vias.html#via-inhalatoria', 'Vía inhalatoria'] }
 ];
 
 var list = document.getElementById('accList');
